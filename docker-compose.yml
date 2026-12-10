@@ -4,7 +4,7 @@ services:
   app:
     
     image: php-for-framework:latest
-    container_name: EssaieTwigphp
+    container_name: BackendPedigree
     ports:
       - "8080:80"
     volumes:
@@ -17,11 +17,13 @@ services:
         source: .
         target: /var/www/html
       
+      - type: bind
+        source: ./docker/apache2/000-default.conf
+        target: /etc/apache2/sites-available/000-default.conf
+      
       - type: volume
         source: extension
         target: /root/.vscode-server/extensions
-        volume:
-          subpath: php
 
       - type: volume
         source: volume-web
@@ -32,8 +34,32 @@ services:
     networks:
       - dev-network
       - database-network
+  
+  frontend:
+    image: javascript:1.0
+    container_name: FrontendPedigree
+    ports:
+      - "3010:3000"
+    
+    volumes:
+      - type: bind
+        source: .
+        target: /app
+      
+      - type: volume
+        source: extension
+        target: /root/.vscode-server/extensions
+    
+    working_dir: /app
+    environment:
+      - NODE_ENV=development
+    stdin_open: true
+    tty: true
+    networks:
+      - dev-network
+
  
-networks:
+networks: 
   dev-network:
     external: true
     name: dev-network
