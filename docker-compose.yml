@@ -1,0 +1,55 @@
+
+services:
+  # Serveur PHP + Apache
+  app:
+    
+    image: php-for-framework:latest
+    container_name: EssaieTwigphp
+    ports:
+      - "8080:80"
+    volumes:
+      - type: bind
+        source: ${USERPROFILE}\.ssh
+        target: /root/.ssh
+        read_only: true
+        
+      - type: bind
+        source: .
+        target: /var/www/html
+      
+      - type: volume
+        source: extension
+        target: /root/.vscode-server/extensions
+        volume:
+          subpath: php
+
+      - type: volume
+        source: volume-web
+        target: /root/.php
+        volume:
+          subpath: SS/php-cache
+
+    networks:
+      - dev-network
+      - database-network
+ 
+networks:
+  dev-network:
+    external: true
+    name: dev-network
+  database-network:
+    external: true
+    name: database-network 
+
+volumes:
+  extension: 
+    name: extension
+    external: true
+  volume-web:
+    name: volume-web
+    external: true
+  
+# docker run --rm --entrypoint sh -v volume-web:/data alpine -c 
+# "mkdir -p /data/avs/php-cache &&
+#  mkdir -p /data/avs/npm-cache"
+#
