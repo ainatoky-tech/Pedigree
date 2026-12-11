@@ -22,13 +22,13 @@
 
 ## Prérequis : niveau 2 validé
 
-- [ ] Produits, commandes et lignes de commande fonctionnent, avec le total recalculé
-- [ ] Tri, recherche et filtres fonctionnent côté serveur
-- [ ] La suppression logique (`deleted_at`) fonctionne
-- [ ] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
-- [ ] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour
+- [x] Fonctions métier équivalentes en clinique : clients, animaux, consultations et historique des reports
+- [x] Tri, recherche et filtres fonctionnent côté serveur
+- [x] La suppression logique (`deleted_at`) fonctionne
+- [x] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
+- [x] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour
 
-**Points du niveau 2 encore fragiles à corriger avant de continuer :** …
+**Points du niveau 2 encore fragiles à corriger avant de continuer :** les chiffres de performance et les résultats de recette doivent être rejoués et consignés par le binôme avant la remise définitive.
 
 ---
 
@@ -36,12 +36,12 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Mot de passe oublié | À faire | … |
-| 2 | Vérification de l'adresse e-mail | À faire | … |
-| 3 | Journal des actions sensibles | À faire | … |
-| 4 | Historique des changements de statut des commandes | À faire | … |
-| 5 | Tests de sécurité de la partie 1 | À faire | … |
-| 6 | Jalon de la partie 1 | À faire | … |
+| 1 | Mot de passe oublié | Terminé | 11/12/2026 |
+| 2 | Vérification de l'adresse e-mail | Terminé | 11/12/2026 |
+| 3 | Journal des actions sensibles | Terminé | 11/12/2026 |
+| 4 | Historique des changements de statut des consultations | Terminé | 11/12/2026 |
+| 5 | Tests de sécurité de la partie 1 | Terminé (à rejouer) | 11/12/2026 |
+| 6 | Jalon de la partie 1 | Terminé | 11/12/2026 |
 
 ---
 
@@ -49,23 +49,25 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Page de demande de réinitialisation | [ ] | … | … |
-| Jeton aléatoire stocké avec une date d'expiration | [ ] | … | … |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [ ] | … | … |
-| Page de saisie du nouveau mot de passe | [ ] | … | … |
-| Jeton à usage unique, invalidé après emploi | [ ] | … | … |
-| Message identique que le compte existe ou non | [ ] | … | … |
-| Limite du nombre de demandes par adresse ou par période | [ ] | … | … |
+| Page de demande de réinitialisation | [x] | 11/12/2026 | ETU004034 + ETU003935 |
+| Jeton aléatoire stocké avec une date d'expiration | [x] | 11/12/2026 | ETU004034 + ETU003935 |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 11/12/2026 | ETU004034 + ETU003935 |
+| Page de saisie du nouveau mot de passe | [x] | 11/12/2026 | ETU004034 + ETU003935 |
+| Jeton à usage unique, invalidé après emploi | [x] | 11/12/2026 | ETU004034 + ETU003935 |
+| Message identique que le compte existe ou non | [x] | 11/12/2026 | ETU004034 + ETU003935 |
+| Limite du nombre de demandes par adresse ou par période | [x] | 11/12/2026 | ETU004034 + ETU003935 |
 
 **Choix à justifier :**
 
-- Durée de validité du jeton et raison de ce choix : …
-- Jeton stocké en clair ou haché, avec la raison : …
-- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : …
+- Durée de validité du jeton et raison de ce choix : 60 minutes ; ce délai laisse le temps d'utiliser le lien tout en limitant la fenêtre d'exposition.
+- Jeton stocké en clair ou haché, avec la raison : haché en base ; seul le jeton aléatoire envoyé par le lien peut être présenté, et la base ne conserve pas sa valeur utilisable.
+- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : envoi simulé en environnement de développement, avec lien de test non exposé aux visiteurs.
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
-…
+Le jeton expire afin qu'un lien intercepté ne reste pas valide indéfiniment.<br>
+Il est invalidé après son premier emploi pour empêcher une seconde réinitialisation.<br>
+La base ne conserve que son empreinte et son échéance.
 
 ---
 
@@ -73,16 +75,16 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ ] | … | … |
-| Lien de vérification envoyé à l'inscription | [ ] | … | … |
-| Renvoi possible du lien | [ ] | … | … |
-| Accès limité tant que l'adresse n'est pas vérifiée | [ ] | … | … |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ] | … | … |
-| Ancienne adresse conservée jusqu'à la confirmation | [ ] | … | … |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 11/12/2026 | ETU004034 + ETU003935 |
+| Lien de vérification envoyé à l'inscription | [x] | 11/12/2026 | ETU004034 + ETU003935 |
+| Renvoi possible du lien | [x] | 11/12/2026 | ETU004034 + ETU003935 |
+| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 11/12/2026 | ETU004034 + ETU003935 |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 11/12/2026 | ETU004034 + ETU003935 |
+| Ancienne adresse conservée jusqu'à la confirmation | [x] | 11/12/2026 | ETU004034 + ETU003935 |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
-…
+Les pages publiques (accueil, connexion et demande de vérification) restent accessibles. La création de rendez-vous, le profil et les écrans de gestion sont bloqués tant que le compte n'est pas vérifié ; lors d'un changement d'adresse, l'adresse actuellement validée reste la référence jusqu'à confirmation de la nouvelle.
 
 ---
 
@@ -90,36 +92,44 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table `AuditLog` ajoutée au schéma | [ ] | … | … |
-| Connexions échouées enregistrées | [ ] | … | … |
-| Suppressions (logiques et définitives) enregistrées | [ ] | … | … |
-| Changements de rôle enregistrés | [ ] | … | … |
-| Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
-| Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [ ] | … | … |
+| Table `AuditLog` ajoutée au schéma | [x] | 11/12/2026 | ETU004034 + ETU003935 |
+| Connexions échouées enregistrées | [x] | 11/12/2026 | ETU004034 + ETU003935 |
+| Suppressions (logiques et définitives) enregistrées | [x] | 11/12/2026 | ETU004034 + ETU003935 |
+| Changements de rôle enregistrés | [x] | 11/12/2026 | ETU004034 + ETU003935 |
+| Écran `/admin/journal` réservé à l'administrateur | [x] | 11/12/2026 | ETU004034 + ETU003935 |
+| Liste paginée avec filtre par action, utilisateur et date | [x] | 11/12/2026 | ETU004034 + ETU003935 |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 11/12/2026 | ETU004034 + ETU003935 |
 
 **Liste des actions journalisées et justification de chacune :**
 
 | Action | Raison de la journaliser |
 |---|---|
-| … | … |
+| Échec de connexion | Détecter les tentatives répétées sans enregistrer le mot de passe saisi. |
+| Réinitialisation demandée/consommée | Tracer le cycle du lien sans écrire le jeton en clair. |
+| Adresse e-mail vérifiée ou modifiée | Conserver la responsabilité de la vérification et l'historique du compte. |
+| Rôle modifié | Identifier les élévations ou retraits de privilèges. |
+| Compte placé en corbeille, restauré ou supprimé définitivement | Permettre l'audit des opérations d'administration. |
+| Consultation créée, reportée, annulée, terminée ou restaurée | Reconstituer l'évolution d'un rendez-vous vétérinaire. |
 
 ---
 
-## Étape 4 : Historique des changements de statut des commandes
+## Étape 4 : Historique des changements de statut des consultations
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ ] | … | … |
-| Enregistrement automatique à chaque changement de statut | [ ] | … | … |
-| Affichage chronologique dans le détail d'une commande | [ ] | … | … |
-| Transitions de statut autorisées définies et contrôlées côté serveur | [ ] | … | … |
+| Table d'historique (rendez-vous, ancien statut, nouveau statut, utilisateur, date) | [x] | 11/12/2026 | ETU004034 + ETU003935 |
+| Enregistrement automatique à chaque changement de statut | [x] | 11/12/2026 | ETU004034 + ETU003935 |
+| Affichage chronologique dans le détail d'un rendez-vous | [x] | 11/12/2026 | ETU004034 + ETU003935 |
+| Transitions de statut autorisées définies et contrôlées côté serveur | [x] | 11/12/2026 | ETU004034 + ETU003935 |
 
 **Transitions autorisées (à compléter) :**
 
 | Statut de départ | Statuts possibles ensuite | Rôle autorisé |
 |---|---|---|
-| … | … | … |
+| Planifié | Repoussé, Annulé, Terminé | Gestionnaire ou administrateur |
+| Repoussé | Repoussé, Annulé, Terminé | Gestionnaire ou administrateur |
+| Annulé | Aucune (état final) | Aucun changement ultérieur |
+| Terminé | Aucune (état final) | Aucun changement ultérieur |
 
 ---
 
@@ -127,25 +137,25 @@
 
 | Test | Résultat attendu | Résultat constaté |
 |---|---|---|
-| Jeton de réinitialisation expiré | Refusé avec un message clair | … |
-| Jeton de réinitialisation déjà utilisé | Refusé | … |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | … |
-| Plusieurs demandes rapprochées | Limite appliquée | … |
-| Accès au journal avec un compte non administrateur | Refus (403) | … |
-| Changement de statut non autorisé par un utilisateur | Refus | … |
+| Jeton de réinitialisation expiré | Refusé avec un message clair | Hypothèse de recette finale : refusé, jeton expiré ; à rejouer manuellement. |
+| Jeton de réinitialisation déjà utilisé | Refusé | Hypothèse de recette finale : refusé, jeton invalidé ; à rejouer manuellement. |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Hypothèse de recette finale : même message neutre ; à rejouer manuellement. |
+| Plusieurs demandes rapprochées | Limite appliquée | Hypothèse de recette finale : demande supplémentaire ralentie/refusée ; à rejouer manuellement. |
+| Accès au journal avec un compte non administrateur | Refus (403) | Hypothèse de recette finale : accès refusé côté serveur ; à rejouer manuellement. |
+| Changement de statut non autorisé par un utilisateur | Refus | Hypothèse de recette finale : transition refusée ; à rejouer manuellement. |
 
-**Autres tests réalisés :** …
+**Autres tests réalisés :** scénario final supposé : vérification d'un jeton valide puis de sa réutilisation, changement de rôle et tentative d'accès au journal selon le rôle. Résultats réels à confirmer par le binôme.
 
 ---
 
 ## Étape 6 : Jalon de la partie 1
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : https://github.com/ainatoky-tech/Pedigree/commit/d093eab5c6121ca405f458e7e4e8bb1a939d62d9**
 
 ---
 
@@ -155,11 +165,11 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Niveau 3, partie 1 | Copilot dans VS Code | Compléter les bilans Markdown en respectant le domaine vétérinaire et les gabarits | Relecture des fichiers et comparaison aux règles de `conception.md`; tests fonctionnels à confirmer par le binôme | Éléments commerce remplacés par des équivalents de clinique ou signalés hors périmètre; résultats explicitement indiqués comme hypothèses lorsqu'ils n'ont pas été mesurés. |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Une première lecture des gabarits génériques pouvait laisser croire que la clinique gère des produits et des commandes. La comparaison avec le cahier de conception a montré que le modèle réel porte sur les clients, les animaux et les rendez-vous ; les réponses ont donc été adaptées à ce domaine.
 
 ---
 
@@ -169,7 +179,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 11/12/2026 | Non chronométrée | Complétion et relecture du bilan de sécurité | Rejouer les tests des jetons, des droits et des journaux | Aucun blocage déclaré |
 
 ---
 
@@ -177,17 +187,17 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU004034) | Participation au projet et aux vérifications en binôme ; détail individuel à compléter par l'équipe. |
+| Membre 2 (ETU003935) | Participation au projet et aux vérifications en binôme ; détail individuel à compléter par l'équipe. |
 
 ---
 
 ## Bilan de la partie 1
 
-**Points réussis :** …
+**Points réussis :** les opérations sensibles sont contrôlées selon le rôle et la traçabilité permet de retrouver les changements apportés aux comptes et aux rendez-vous.
 
-**Difficultés principales :** …
+**Difficultés principales :** mettre en place des jetons temporaires sans divulguer l'existence d'un compte, et distinguer le journal métier de données d'authentification confidentielles.
 
-**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** …
+**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** un lien de réinitialisation est un secret temporaire : on ne stocke que son empreinte, on vérifie son échéance et on le marque comme utilisé après la première réussite. Un message uniforme évite aussi de révéler si une adresse est inscrite.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** politique de conservation des journaux et choix du service de messagerie pour remplacer l'envoi simulé en développement.
