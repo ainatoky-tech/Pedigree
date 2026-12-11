@@ -10,11 +10,11 @@
 |---|---|
 | Membre 1 (user git) | ainatoky-tech |
 | ETU 1 (numéro étudiant du membre 1) | ETU004034 |
-| Membre 2 (user git) | daniella9566! |
+| Membre 2 (user git) | daniella9566 |
 | ETU 2 (numéro étudiant du membre 2) | ETU003935 |
 | Contexte choisi (gargote, papeterie, autre) | clinique vétérinaire |
 | Nom du projet | Pedigree |
-| Adresse du dépôt Git | https://github.com/ainatoky-tech/flightphp-1.git |
+| Adresse du dépôt Git | https://github.com/ainatoky-tech/Pedigree.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -48,7 +48,6 @@
 | 10 | Jalon final et démonstration | À faire | … |
 
 ---
-(ici on parlera d'abonnement)
 
 ## Étape 1 : Produits et catégories
 

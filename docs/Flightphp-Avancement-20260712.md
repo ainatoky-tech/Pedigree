@@ -2,24 +2,18 @@
 
 > Fichier à remplir au fil du projet et à rendre au format Markdown.
 > Garder la structure telle quelle : remplacer uniquement les champs `…` et cocher les cases `[x]`.
->
-> **Mise à jour du 8 décembre 2026 :** l'état du code, les blocages constatés,
-> la répartition des tâches et le plan de branches sont suivis dans
-> [document/Plan-developpement-et-branches.md](document/Plan-developpement-et-branches.md).
-> Ne pas marquer une tâche terminée sans test réel par le binôme. La seconde
-> identité et les dates restent à compléter.
- 
+
 ## Identité du binôme
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (nom, prénom) |  Tokin'Ny Aina Razoson ANDRIAMASY |
+| Membre 1 (nom, prénom) | ainatoky-tech |
 | ETU 1 (numéro étudiant du membre 1) | ETU004034 |
-| Membre 2 (nom, prénom) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
+| Membre 2 (nom, prénom) | daniella9566 | 
+| ETU 2 (numéro étudiant du membre 2) | ETU003935 |
 | Contexte choisi (gargote, papeterie, autre) | clinique vétérinaire |
 | Nom du projet | Pedigree |
-| Adresse du dépôt Git | https://192.168.20.5/p18/inf309/work-rendus/etu004034/-/tree/e547270cc7730a72211ba5beaedfc85c1a913e34/flightphp-1 |
+| Adresse du dépôt Git | https://github.com/ainatoky-tech/Pedigree.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -29,24 +23,24 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Organisation du binôme | En cours | … |
-| 2 | Environnement installé | En cours | … |
-| 3 | Premier « Hello » avec Flight | En cours | … |
+| 1 | Organisation du binôme | Terminé | 07/12/2026 |
+| 2 | Environnement installé | terminé | 07/12/2026 |
+| 3 | Premier « Hello » avec Flight | Terminé | 08/12/2026 |
 | 4 | Cahier des charges lu et note de recherche commencée | En cours | … |
-| 5 | Modèle de données et base SQLite | En cours | … |
-| 6 | Première entité de bout en bout (clients) | En cours | … |
-| 7 | Authentification et rôles | En cours | … |
-| 8 | Maquettes et retours visuels | À faire | … |
-| 9 | Jalon de fin de séance | À faire | … |
+| 5 | Modèle de données et base SQLite | Terminé | 07/12/2026 |
+| 6 | Première entité de bout en bout (clients) | terminé | 08/12/2026 |
+| 7 | Authentification et rôles | Terminé | 08/12/2026 |
+| 8 | Maquettes et retours visuels | Bloqué | … |
+| 9 | Jalon de fin de séance | Bloqué | … |
 
 ---
 
 ## Étape 1 : Organisation du binôme
 
-- [ ] Contexte et nom du projet choisis
-- [ ] Dépôt Git partagé créé, les deux membres y ont accès
-- [ ] `.gitignore` en place (au minimum `vendor/`)
-- [ ] Règles de travail écrites (branches, messages de commit)
+- [x] Contexte et nom du projet choisis
+- [x] Dépôt Git partagé créé, les deux membres y ont accès
+- [x] `.gitignore` en place (au minimum `vendor/`)
+- [x] Règles de travail écrites (branches, messages de commit)
 
 **Répartition du travail pour cette étape :** …
 
@@ -56,9 +50,9 @@
 
 ## Étape 2 : Environnement
 
-- [ ] PHP installé (version : …)
-- [ ] Composer installé (version : …)
-- [ ] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
+- [x] PHP installé (version : 8.2.36)
+- [X] Composer installé (version : 2.7.9)
+- [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
 - [ ] Environnement identique ou comparable chez les deux membres
 
 **Difficultés rencontrées et solutions trouvées :** …
@@ -67,14 +61,16 @@
 
 ## Étape 3 : Premier « Hello » avec Flight
 
-- [ ] FlightPHP installé
-- [ ] Une première route répond dans le navigateur
-- [ ] Choix de départ : minimal / squelette (barrer la mention inutile)
-- [ ] Le rôle de chaque dossier ou fichier principal est compris
+- [x] FlightPHP installé
+- [x] Une première route répond dans le navigateur
+- [x] Choix de départ : squelette (barrer la mention inutile)
+- [x] Le rôle de chaque dossier ou fichier principal est compris
 
-**Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
+**Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**  
+sur le navigateur en fonction des rôles si par exemple un gestionnaire  
+Il prendra toute les routes /gestion/ et en fonction des requêtes enverra soit un post soit un get  
+Il y a une gestion des erreurs dans le cas d'un echec de la part d'une requête dans view/public  
 
-…
 
 ---
 
@@ -127,9 +123,9 @@
 | Modification | [ ] | … | … |
 | Suppression avec confirmation | [ ] | … | … |
 
-**Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
+**Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**  
+…  
 
-…
 
 ---
 
