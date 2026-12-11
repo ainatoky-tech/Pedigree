@@ -41,4 +41,6 @@ class Medecin {
         }
         return $medecins;
     }
+
+    public static function filterByIdMedecin(int $id_medecin): 
 }

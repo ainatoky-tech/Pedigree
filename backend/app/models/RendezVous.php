@@ -24,8 +24,9 @@ class RendezVous {
         $this->id_statut = $id_statut;
         $this->inCorbeille = $inCorbeille;
     }
-
-    // Création d'une consultation avec journalisation d'audit automatique
+    
+    
+    
     public function save(): int {
         $db = Flight::db();
         $db->beginTransaction();
@@ -54,7 +55,7 @@ class RendezVous {
         }
     }
 
-    // Gestion de l'historique des reports successifs
+    
     public static function report(int $id_rdv, string $ancienne_date, string $nouvelle_date): bool {
         $db = Flight::db();
         $db->beginTransaction();
