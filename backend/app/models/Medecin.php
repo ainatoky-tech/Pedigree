@@ -8,21 +8,15 @@ use PDO;
 class Medecin {
     private ?int $id_medecin;
     private int $id_identite;
-    // Propriétés étendues issues de la jointure pour l'affichage dynamique
-    private string $nom;
-    private string $prenom;
+    
 
     public function __construct(?int $id_medecin, int $id_identite, string $nom = '', string $prenom = '') {
         $this->id_medecin = $id_medecin;
         $this->id_identite = $id_identite;
-        $this->nom = $nom;
-        $this->prenom = $prenom;
     }
 
     public function getIdMedecin(): ?int { return $this->id_medecin; }
     public function getIdIdentite(): int { return $this->id_identite; }
-    public function getNom(): string { return $this->nom; }
-    public function getPrenom(): string { return $this->prenom; }
 
     // Récupération de tous les vétérinaires avec leurs fiches d'identité respectives
     public static function getAllWithDetails(): array {
@@ -42,5 +36,5 @@ class Medecin {
         return $medecins;
     }
 
-    public static function filterByIdMedecin(int $id_medecin): 
+    
 }
