@@ -49,8 +49,23 @@ try {
     if (!$hasColumn($db, 'rendez_vous', 'id_cabinet')) {
         $db->exec('ALTER TABLE rendez_vous ADD COLUMN id_cabinet INTEGER REFERENCES cabinets(id_cabinet)');
     }
+    if (!$hasColumn($db, 'animal', 'id_utilisateur')) {
+        $db->exec('ALTER TABLE animal ADD COLUMN id_utilisateur INTEGER REFERENCES utilisateurs(id_utilisateur) ON DELETE SET NULL');
+    }
 
     $stmt = $db->prepare('UPDATE medecins SET id_cabinet = :cabinet WHERE id_cabinet IS NULL');
+    $stmt->execute([':cabinet' => $defaultCabinetId]);
+
+    $stmt = $db->prepare("INSERT INTO medecins (id_identite, id_cabinet)
+                          SELECT u.id_identite, :cabinet
+                          FROM utilisateurs u
+                          JOIN utilisateur_role ur ON ur.id_utilisateur = u.id_utilisateur
+                          JOIN roles r ON r.id_role = ur.id_role
+                          WHERE r.libelle = 'Utilisateur'
+                            AND u.deleted_at IS NULL
+                            AND NOT EXISTS (
+                                SELECT 1 FROM medecins m WHERE m.id_identite = u.id_identite
+                            )");
     $stmt->execute([':cabinet' => $defaultCabinetId]);
 
     $db->exec("UPDATE rendez_vous
@@ -60,6 +75,15 @@ try {
                    WHERE m.id_medecin = rendez_vous.id_medecin
                )
                WHERE id_cabinet IS NULL");
+    $db->exec("UPDATE animal
+               SET id_utilisateur = (
+                   SELECT u.id_utilisateur
+                   FROM clients cl
+                   JOIN utilisateurs u ON u.id_identite = cl.id_identite
+                   WHERE cl.id_client = animal.id_client
+                   LIMIT 1
+               )
+               WHERE id_utilisateur IS NULL");
     $db->exec("INSERT OR IGNORE INTO roles (libelle) VALUES ('Client')");
 
     $db->commit();

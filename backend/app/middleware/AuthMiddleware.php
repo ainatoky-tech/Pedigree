@@ -41,6 +41,10 @@ class AuthMiddleware {
         if (strpos($url, '/client') === 0 && $role !== 'client') {
             self::refuser("Accès interdit : Cet espace est réservé aux clients connectés.");
         }
+
+        if (strpos($url, '/utilisateur') === 0 && $role !== 'utilisateur') {
+            self::refuser("Accès interdit : Cet espace est réservé aux employés connectés.");
+        }
     }
 
     /**

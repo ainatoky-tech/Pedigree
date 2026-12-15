@@ -14,13 +14,18 @@ Flight::route('GET /logout', [ 'App\controllers\AuthController', 'executeLogout'
 Flight::route('GET /client/consultations', [ 'App\controllers\ClientController', 'consultations' ]);
 
 // ============================================================================
-// 3. ACCÈS EMPLOYÉ (RÔLE UTILISATEUR)
+// 3. ESPACE PERSONNEL UTILISATEUR
+// ============================================================================
+Flight::route('GET /utilisateur/consultations', [ 'App\controllers\UtilisateurController', 'consultations' ]);
+
+// ============================================================================
+// 4. ACCÈS EMPLOYÉ (RÔLE UTILISATEUR)
 // ============================================================================
 Flight::route('GET /appointments/new', [ 'App\controllers\AppointmentController', 'showForm' ]);
 Flight::route('POST /appointments/new', [ 'App\controllers\AppointmentController', 'submitForm' ]);
 
 // ============================================================================
-// 4. ACCÈS RESPONSABLE (RÔLE GESTIONNAIRE) ➔ CORRIGÉ EN /gestion
+// 5. ACCÈS RESPONSABLE (RÔLE GESTIONNAIRE) ➔ CORRIGÉ EN /gestion
 // ============================================================================
 // Tableau de bord principal avec filtrage et recherche par mot-clé
 Flight::route('GET /gestion/dashboard', [ 'App\controllers\GestionnaireController', 'index' ]);
@@ -43,7 +48,7 @@ Flight::route('POST /gestion/appointment/restore/@id', [ 'App\controllers\Gestio
 Flight::route('POST /gestion/appointment/delete-permanently/@id', [ 'App\controllers\GestionnaireController', 'hardDelete' ]);
 
 // ============================================================================
-// 5. ACCÈS RESPONSABLE COMPTES (RÔLE ADMINISTRATEUR)
+// 6. ACCÈS RESPONSABLE COMPTES (RÔLE ADMINISTRATEUR)
 // ============================================================================
 Flight::route('GET /admin/staff', [ 'App\controllers\AdminController', 'listStaff' ]);
 Flight::route('GET /admin/staff/new', [ 'App\controllers\AdminController', 'newStaff' ]);

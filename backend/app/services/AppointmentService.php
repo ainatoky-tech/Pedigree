@@ -11,16 +11,18 @@ use Exception;
 use Flight;
 
 class AppointmentService {
-    public function getFormOptions(): array {
+    public function getFormOptions(int $id_utilisateur): array {
+        $db = Flight::db();
         return [
-            'animaux' => Animal::getAllWithOwners(),
-            'medecins' => Medecin::getAllWithDetails()
+            'animaux' => Animal::getOwnedByUser($id_utilisateur),
+            'medecins' => Medecin::getAllWithDetails(),
+            'cabinets' => $db->query('SELECT id_cabinet, nom FROM cabinets ORDER BY nom')->fetchAll(\PDO::FETCH_OBJ)
         ];
     }
 
-    public function createAppointment(int $id_animal, int $id_medecin, string $dateTimeLocal): int {
-        if ($id_animal <= 0 || $id_medecin <= 0) {
-            throw new Exception("Sélectionnez un animal et un médecin.");
+    public function createAppointment(int $id_utilisateur, int $id_animal, int $id_medecin, int $id_cabinet, string $dateTimeLocal): int {
+        if ($id_utilisateur <= 0 || $id_animal <= 0 || $id_medecin <= 0 || $id_cabinet <= 0) {
+            throw new Exception("Sélectionnez un animal, un médecin et un cabinet.");
         }
 
         $date = DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $dateTimeLocal);
@@ -34,20 +36,24 @@ class AppointmentService {
         }
 
         $db = Flight::db();
-        $stmtAnimal = $db->prepare("SELECT 1 FROM animal WHERE id_animal = :id");
-        $stmtAnimal->execute([':id' => $id_animal]);
+        $stmtAnimal = $db->prepare('SELECT 1 FROM animal
+                                    WHERE id_animal = :id AND id_utilisateur = :id_utilisateur');
+        $stmtAnimal->execute([':id' => $id_animal, ':id_utilisateur' => $id_utilisateur]);
         if (!$stmtAnimal->fetchColumn()) {
-            throw new Exception("L'animal sélectionné est introuvable.");
+            throw new Exception("Cet animal ne vous appartient pas ou est introuvable.");
         }
 
-        $stmtMedecin = $db->prepare("SELECT m.id_cabinet, c.nom
-                                     FROM medecins m
-                                     JOIN cabinets c ON c.id_cabinet = m.id_cabinet
-                                     WHERE m.id_medecin = :id");
+        $stmtMedecin = $db->prepare('SELECT 1 FROM medecins WHERE id_medecin = :id');
         $stmtMedecin->execute([':id' => $id_medecin]);
-        $medecin = $stmtMedecin->fetch(\PDO::FETCH_OBJ);
-        if (!$medecin) {
+        if (!$stmtMedecin->fetchColumn()) {
             throw new Exception("Le médecin sélectionné est introuvable.");
+        }
+
+        $stmtCabinet = $db->prepare('SELECT nom FROM cabinets WHERE id_cabinet = :id');
+        $stmtCabinet->execute([':id' => $id_cabinet]);
+        $cabinet = $stmtCabinet->fetchColumn();
+        if ($cabinet === false) {
+            throw new Exception("Le cabinet sélectionné est introuvable.");
         }
 
         $idStatut = StatutRendezVous::getIdByLabel('Planifié');
@@ -59,8 +65,8 @@ class AppointmentService {
             null,
             $id_animal,
             $id_medecin,
-            (int)$medecin->id_cabinet,
-            $medecin->nom,
+            $id_cabinet,
+            $cabinet,
             $date->format('Y-m-d H:i:s'),
             $idStatut
         );

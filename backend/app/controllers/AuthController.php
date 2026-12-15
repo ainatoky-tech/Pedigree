@@ -42,7 +42,7 @@ class AuthController {
                     Flight::redirect('/gestion/dashboard');
                     break;
                 case 'Utilisateur':
-                    Flight::redirect('/appointments/new');
+                    Flight::redirect('/utilisateur/consultations');
                     break;
                 case 'Client':
                     Flight::redirect('/client/consultations');

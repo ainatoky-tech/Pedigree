@@ -127,13 +127,18 @@ try {
     $stmt->execute([':client' => (int)$clientId]);
     $animalId = $stmt->fetchColumn();
     if ($animalId === false) {
-        $stmt = $db->prepare("INSERT INTO animal (id_client, nom_animal, id_species)
-                              VALUES (:client, 'Rex Démo', :species)");
+        $stmt = $db->prepare("INSERT INTO animal (id_client, id_utilisateur, nom_animal, id_species)
+                              VALUES (:client, :utilisateur, 'Rex Démo', :species)");
         $stmt->execute([
             ':client' => (int)$clientId,
+            ':utilisateur' => $clientUserId,
             ':species' => (int)$speciesId
         ]);
         $animalId = (int)$db->lastInsertId();
+    } else {
+        $stmt = $db->prepare('UPDATE animal SET id_utilisateur = :utilisateur
+                              WHERE id_animal = :animal AND id_utilisateur IS NULL');
+        $stmt->execute([':utilisateur' => $clientUserId, ':animal' => $animalId]);
     }
 
     $stmt = $db->prepare("SELECT id_statut FROM statut_rendez_vous WHERE libelle = 'Planifié'");

@@ -99,6 +99,33 @@ class Utilisateur {
                 ':id_role' => (int)$idRole
             ]);
 
+            if ($roleLabel === 'Utilisateur') {
+                $stmtCabinet = $db->prepare("INSERT OR IGNORE INTO cabinets (nom) VALUES ('Cabinet principal')");
+                $stmtCabinet->execute();
+                $stmtCabinet = $db->prepare("SELECT id_cabinet FROM cabinets WHERE nom = 'Cabinet principal'");
+                $stmtCabinet->execute();
+                $idCabinet = (int)$stmtCabinet->fetchColumn();
+
+                $stmtMedecin = $db->prepare('SELECT id_medecin FROM medecins WHERE id_identite = :id_identite LIMIT 1');
+                $stmtMedecin->execute([':id_identite' => $idIdentite]);
+                $idMedecin = $stmtMedecin->fetchColumn();
+                if ($idMedecin === false) {
+                    $stmtMedecin = $db->prepare('INSERT INTO medecins (id_identite, id_cabinet)
+                                                 VALUES (:id_identite, :id_cabinet)');
+                    $stmtMedecin->execute([
+                        ':id_identite' => $idIdentite,
+                        ':id_cabinet' => $idCabinet
+                    ]);
+                } else {
+                    $stmtMedecin = $db->prepare('UPDATE medecins SET id_cabinet = :id_cabinet
+                                                 WHERE id_medecin = :id_medecin');
+                    $stmtMedecin->execute([
+                        ':id_cabinet' => $idCabinet,
+                        ':id_medecin' => (int)$idMedecin
+                    ]);
+                }
+            }
+
             $db->commit();
             return $idUtilisateur;
         } catch (Exception $e) {

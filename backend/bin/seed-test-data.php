@@ -53,6 +53,30 @@ $getOrCreateCabinet = static function (PDO $db, string $name): int {
     return (int)$stmt->fetchColumn();
 };
 
+$getOrCreateMedecin = static function (PDO $db, int $identityId, int $cabinetId): int {
+    $stmt = $db->prepare('SELECT id_medecin FROM medecins WHERE id_identite = :id_identite LIMIT 1');
+    $stmt->execute([':id_identite' => $identityId]);
+    $medecinId = $stmt->fetchColumn();
+    if ($medecinId === false) {
+        $stmt = $db->prepare('INSERT INTO medecins (id_identite, id_cabinet)
+                              VALUES (:id_identite, :id_cabinet)');
+        $stmt->execute([':id_identite' => $identityId, ':id_cabinet' => $cabinetId]);
+        return (int)$db->lastInsertId();
+    }
+
+    $stmt = $db->prepare('UPDATE medecins SET id_cabinet = :id_cabinet WHERE id_medecin = :id_medecin');
+    $stmt->execute([':id_cabinet' => $cabinetId, ':id_medecin' => (int)$medecinId]);
+    return (int)$medecinId;
+};
+
+$getOrCreateSpecies = static function (PDO $db, string $name): int {
+    $stmt = $db->prepare('INSERT OR IGNORE INTO espece (titre) VALUES (:titre)');
+    $stmt->execute([':titre' => $name]);
+    $stmt = $db->prepare('SELECT id_species FROM espece WHERE titre = :titre');
+    $stmt->execute([':titre' => $name]);
+    return (int)$stmt->fetchColumn();
+};
+
 $clients = [
     [
         'nom' => 'Martin',
@@ -128,19 +152,6 @@ foreach ($clients as $client) {
     ];
 }
 
-$appointments = [
-    ['animal' => 0, 'vet' => 0, 'days' => -12, 'hour' => 9, 'minute' => 0, 'status' => 'Terminé'],
-    ['animal' => 1, 'vet' => 1, 'days' => -8, 'hour' => 10, 'minute' => 30, 'status' => 'Terminé'],
-    ['animal' => 2, 'vet' => 0, 'days' => -3, 'hour' => 11, 'minute' => 0, 'status' => 'Annulé'],
-    ['animal' => 3, 'vet' => 1, 'days' => -1, 'hour' => 14, 'minute' => 0, 'status' => 'Terminé'],
-    ['animal' => 4, 'vet' => 0, 'days' => 1, 'hour' => 9, 'minute' => 30, 'status' => 'Planifié'],
-    ['animal' => 5, 'vet' => 1, 'days' => 3, 'hour' => 10, 'minute' => 0, 'status' => 'Planifié'],
-    ['animal' => 6, 'vet' => 0, 'days' => 7, 'hour' => 13, 'minute' => 30, 'status' => 'Planifié'],
-    ['animal' => 7, 'vet' => 1, 'days' => 14, 'hour' => 15, 'minute' => 0, 'status' => 'Planifié'],
-    ['animal' => 0, 'vet' => 1, 'days' => 21, 'hour' => 9, 'minute' => 0, 'status' => 'Planifié'],
-    ['animal' => 3, 'vet' => 0, 'days' => 30, 'hour' => 11, 'minute' => 30, 'status' => 'Planifié']
-];
-
 $db->beginTransaction();
 try {
     $statusIds = [];
@@ -177,6 +188,10 @@ try {
     $insertUserRole = $db->prepare('INSERT INTO utilisateur_role (id_utilisateur, id_role)
                                     VALUES (:id_utilisateur, :id_role)');
     $userEmailsByRole = [];
+    $userIdsByEmail = [];
+    $employeeDoctorIds = [];
+    $employeeDoctorCabinetIds = [];
+    $employeeAnimalIds = [];
     foreach ($testUsers as $testUser) {
         $identityId = $getOrCreateIdentity(
             $db,
@@ -209,11 +224,42 @@ try {
             ':id_role' => $roleIds[$testUser['role']]
         ]);
         $userEmailsByRole[$testUser['role']][] = $testUser['email'];
+        $userIdsByEmail[$testUser['email']] = $userId;
+
+        if ($testUser['role'] === 'Utilisateur') {
+            $cabinetId = $cabinetIds[count($employeeDoctorIds) % count($cabinetIds)];
+            $employeeDoctorIds[] = $getOrCreateMedecin($db, $identityId, $cabinetId);
+            $employeeDoctorCabinetIds[] = $cabinetId;
+
+            $clientId = $getOrCreateRelatedId($db, 'clients', 'id_client', $identityId);
+            $speciesId = $getOrCreateSpecies($db, 'Chien');
+            $animalName = sprintf('Compagnon %02d', count($employeeAnimalIds) + 1);
+            $stmtAnimal = $db->prepare('SELECT id_animal FROM animal
+                                        WHERE id_client = :client AND nom_animal = :nom');
+            $stmtAnimal->execute([':client' => $clientId, ':nom' => $animalName]);
+            $animalId = $stmtAnimal->fetchColumn();
+            if ($animalId === false) {
+                $stmtAnimal = $db->prepare('INSERT INTO animal
+                    (id_client, id_utilisateur, nom_animal, id_species)
+                    VALUES (:client, :utilisateur, :nom, :species)');
+                $stmtAnimal->execute([
+                    ':client' => $clientId,
+                    ':utilisateur' => $userId,
+                    ':nom' => $animalName,
+                    ':species' => $speciesId
+                ]);
+                $animalId = $db->lastInsertId();
+            } else {
+                $stmtAnimal = $db->prepare('UPDATE animal SET id_utilisateur = :utilisateur
+                                            WHERE id_animal = :animal');
+                $stmtAnimal->execute([':utilisateur' => $userId, ':animal' => $animalId]);
+            }
+            $employeeAnimalIds[] = (int)$animalId;
+        }
     }
 
     $veterinarianIds = [];
     $veterinarianCabinetIds = [];
-    $assignCabinet = $db->prepare('UPDATE medecins SET id_cabinet = :cabinet WHERE id_medecin = :medecin');
     foreach ($veterinarians as $index => $veterinarian) {
         $identityId = $getOrCreateIdentity(
             $db,
@@ -222,12 +268,8 @@ try {
             $veterinarian['prenom'],
             $veterinarian['tel']
         );
-        $veterinarianIds[] = $getOrCreateRelatedId($db, 'medecins', 'id_medecin', $identityId);
         $veterinarianCabinetIds[] = $cabinetIds[$index % count($cabinetIds)];
-        $assignCabinet->execute([
-            ':cabinet' => $veterinarianCabinetIds[$index],
-            ':medecin' => $veterinarianIds[$index]
-        ]);
+        $veterinarianIds[] = $getOrCreateMedecin($db, $identityId, $veterinarianCabinetIds[$index]);
     }
 
     $animalIds = [];
@@ -240,33 +282,47 @@ try {
             $client['tel']
         );
         $clientId = $getOrCreateRelatedId($db, 'clients', 'id_client', $identityId);
+        $ownerUserId = $userIdsByEmail[$client['email']] ?? null;
 
         foreach ($client['animals'] as $animal) {
-            $stmt = $db->prepare('SELECT id_species FROM espece WHERE titre = :titre');
-            $stmt->execute([':titre' => $animal['species']]);
-            $speciesId = $stmt->fetchColumn();
-            if ($speciesId === false) {
-                $stmt = $db->prepare('INSERT INTO espece (titre) VALUES (:titre)');
-                $stmt->execute([':titre' => $animal['species']]);
-                $speciesId = $db->lastInsertId();
-            }
+            $speciesId = $getOrCreateSpecies($db, $animal['species']);
 
             $stmt = $db->prepare('SELECT id_animal FROM animal
                                   WHERE id_client = :client AND nom_animal = :nom');
             $stmt->execute([':client' => $clientId, ':nom' => $animal['name']]);
             $animalId = $stmt->fetchColumn();
             if ($animalId === false) {
-                $stmt = $db->prepare('INSERT INTO animal (id_client, nom_animal, id_species)
-                                      VALUES (:client, :nom, :species)');
+                $stmt = $db->prepare('INSERT INTO animal (id_client, id_utilisateur, nom_animal, id_species)
+                                      VALUES (:client, :utilisateur, :nom, :species)');
                 $stmt->execute([
                     ':client' => $clientId,
+                    ':utilisateur' => $ownerUserId,
                     ':nom' => $animal['name'],
-                    ':species' => (int)$speciesId
+                    ':species' => $speciesId
                 ]);
                 $animalId = $db->lastInsertId();
+            } elseif ($ownerUserId !== null) {
+                $stmt = $db->prepare('UPDATE animal SET id_utilisateur = :utilisateur
+                                      WHERE id_animal = :animal AND id_utilisateur IS NULL');
+                $stmt->execute([':utilisateur' => $ownerUserId, ':animal' => $animalId]);
             }
             $animalIds[] = (int)$animalId;
         }
+    }
+
+    $appointmentDays = [-12, -8, -3, -1, 1, 3, 7, 14, 21, 30, 35, 45];
+    $appointmentStatuses = ['Terminé', 'Terminé', 'Annulé', 'Terminé', 'Planifié', 'Planifié',
+        'Planifié', 'Planifié', 'Planifié', 'Planifié', 'Planifié', 'Planifié'];
+    $appointments = [];
+    foreach ($employeeDoctorIds as $index => $doctorId) {
+        $appointments[] = [
+            'animal' => $index,
+            'vet' => $index,
+            'days' => $appointmentDays[$index],
+            'hour' => 9 + ($index % 8),
+            'minute' => ($index % 2) * 30,
+            'status' => $appointmentStatuses[$index]
+        ];
     }
 
     $findAppointment = $db->prepare('SELECT id_rendez_vous FROM rendez_vous
@@ -279,9 +335,9 @@ try {
     $createdAppointments = 0;
 
     foreach ($appointments as $appointment) {
-        $animalId = $animalIds[$appointment['animal']];
-        $vetId = $veterinarianIds[$appointment['vet']];
-        $cabinetId = $veterinarianCabinetIds[$appointment['vet']];
+        $animalId = $employeeAnimalIds[$appointment['animal']];
+        $vetId = $employeeDoctorIds[$appointment['vet']];
+        $cabinetId = $employeeDoctorCabinetIds[$appointment['vet']];
         $cabinet = $cabinetNames[$appointment['vet'] % count($cabinetNames)];
         $findAppointment->execute([':animal' => $animalId, ':medecin' => $vetId]);
         if ($findAppointment->fetchColumn() !== false) {
@@ -305,7 +361,7 @@ try {
     }
 
     $db->commit();
-    fwrite(STDOUT, "Données fictives prêtes dans {$databasePath} : 24 comptes créés ou mis à jour (2 administrateurs, 6 gestionnaires, 12 utilisateurs, 4 clients), 4 clients, 2 vétérinaires, 8 animaux et {$createdAppointments} nouveaux rendez-vous.\n");
+    fwrite(STDOUT, "Données fictives prêtes dans {$databasePath} : 24 comptes (2 administrateurs, 6 gestionnaires, 12 utilisateurs, 4 clients), 12 utilisateurs associés à un médecin, 4 clients, 8 animaux et {$createdAppointments} nouveaux rendez-vous.\n");
     fwrite(STDOUT, "Mot de passe commun des comptes fictifs : password123 (usage local uniquement).\n");
     foreach ($userEmailsByRole as $role => $emails) {
         fwrite(STDOUT, "{$role} : " . implode(', ', $emails) . "\n");

@@ -13,18 +13,22 @@
         .notice { padding: 10px; border-radius: 4px; margin: 12px 0; }
         .error { background: #fee2e2; color: #991b1b; }
         .success { background: #dcfce7; color: #166534; }
-        .top-link { float: right; }
+        .top-link { float: right; display: flex; gap: 12px; }
     </style>
 </head>
 <body>
 <?php
 /** @var object[] $animaux */
 /** @var \App\models\Medecin[] $medecins */
+/** @var object[] $cabinets */
 /** @var string|null $error */
 /** @var string|null $success */
 ?>
 <main class="card">
-    <a class="top-link" href="/logout">Déconnexion</a>
+    <nav class="top-link">
+        <a href="/utilisateur/consultations">Mes consultations</a>
+        <a href="/logout">Déconnexion</a>
+    </nav>
     <h1>Saisir un rendez-vous</h1>
     <?php if (!empty($error)): ?>
         <p class="notice error"><?= htmlspecialchars($error) ?></p>
@@ -33,8 +37,8 @@
         <p class="notice success"><?= htmlspecialchars($success) ?></p>
     <?php endif; ?>
 
-    <?php if (empty($animaux) || empty($medecins)): ?>
-        <p>La saisie est indisponible : ajoutez d’abord au moins un animal et un médecin dans la base.</p>
+    <?php if (empty($animaux) || empty($medecins) || empty($cabinets)): ?>
+        <p>La saisie est indisponible : ajoutez d’abord au moins un animal, un médecin et un cabinet dans la base.</p>
     <?php else: ?>
         <form action="/appointments/new" method="POST">
             <label for="animal">Patient / animal</label>
@@ -51,13 +55,21 @@
             <select id="medecin" name="id_medecin" required>
                 <option value="">Choisir un médecin</option>
                 <?php foreach ($medecins as $medecin): ?>
-                    <option value="<?= (int)$medecin->getIdMedecin() ?>" data-cabinet="<?= htmlspecialchars($medecin->getCabinet(), ENT_QUOTES, 'UTF-8') ?>">
+                    <option value="<?= (int)$medecin->getIdMedecin() ?>" data-cabinet-id="<?= $medecin->getIdCabinet() ?>">
                         Dr. <?= htmlspecialchars($medecin->getPrenom()) ?> <?= htmlspecialchars($medecin->getNom()) ?>
                     </option>
                 <?php endforeach; ?>
             </select>
 
-            <p id="cabinet-display">Le cabinet du médecin choisi sera utilisé pour le rendez-vous.</p>
+            <label for="cabinet">Cabinet</label>
+            <select id="cabinet" name="id_cabinet" required>
+                <option value="">Choisir un cabinet</option>
+                <?php foreach ($cabinets as $cabinet): ?>
+                    <option value="<?= (int)$cabinet->id_cabinet ?>">
+                        <?= htmlspecialchars($cabinet->nom, ENT_QUOTES, 'UTF-8') ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
 
             <label for="datetime">Date et heure</label>
             <input id="datetime" type="datetime-local" name="datetime_prevue" required>
@@ -68,11 +80,13 @@
 </main>
 <script>
     const medecinSelect = document.getElementById('medecin');
-    const cabinetDisplay = document.getElementById('cabinet-display');
-    if (medecinSelect && cabinetDisplay) {
+    const cabinetSelect = document.getElementById('cabinet');
+    if (medecinSelect && cabinetSelect) {
         medecinSelect.addEventListener('change', () => {
-            const cabinet = medecinSelect.selectedOptions[0].dataset.cabinet;
-            cabinetDisplay.textContent = cabinet ? `Cabinet : ${cabinet}` : 'Le cabinet du médecin choisi sera utilisé pour le rendez-vous.';
+            const cabinetId = medecinSelect.selectedOptions[0].dataset.cabinetId;
+            if (cabinetId) {
+                cabinetSelect.value = cabinetId;
+            }
         });
     }
 </script>

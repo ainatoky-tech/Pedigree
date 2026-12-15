@@ -64,9 +64,11 @@ CREATE TABLE clients (
 CREATE TABLE animal (
     id_animal INTEGER PRIMARY KEY AUTOINCREMENT,
     id_client INTEGER NOT NULL,
+    id_utilisateur INTEGER,
     nom_animal TEXT NOT NULL,
     id_species INTEGER NOT NULL,
     FOREIGN KEY (id_client) REFERENCES clients(id_client) ON DELETE CASCADE,
+    FOREIGN KEY (id_utilisateur) REFERENCES utilisateurs(id_utilisateur) ON DELETE SET NULL,
     FOREIGN KEY (id_species) REFERENCES espece(id_species) ON DELETE RESTRICT
 );
 
