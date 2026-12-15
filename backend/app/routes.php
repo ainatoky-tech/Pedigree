@@ -58,3 +58,13 @@ Flight::route('POST /admin/staff/promote/@id', [ 'App\controllers\AdminControlle
 Flight::route('POST /admin/staff/trash/@id', [ 'App\controllers\AdminController', 'trash' ]);
 Flight::route('POST /admin/staff/restore/@id', [ 'App\controllers\AdminController', 'restore' ]);
 Flight::route('POST /admin/staff/delete-permanently/@id', [ 'App\controllers\AdminController', 'deletePermanently' ]);
+
+
+// --- GROUPE API VERSION 1 (Dépréciée avec en-têtes HTTP) ---
+Flight::group('/api/v1', function () {
+    Flight::route('GET /commandes',      [ 'App\controllers\GestionnaireController', 'index' ]);
+    Flight::route('GET /commandes/@id',  [ 'App\controllers\GestionnaireController', 'showDetails' ]);
+    Flight::route('POST /commandes',     [ 'App\controllers\AppointmentController', 'submitForm' ]);
+    Flight::route('PUT /commandes/@id',  [ 'App\controllers\GestionnaireController', 'report' ]);
+    Flight::route('DELETE /commandes/@id', [ 'App\controllers\GestionnaireController', 'hardDelete' ]);
+}, [ new \App\api\DeprecationMiddleware() ]);
