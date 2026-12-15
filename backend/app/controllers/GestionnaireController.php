@@ -144,10 +144,19 @@ class GestionnaireController {
         
         if (!$details) {
             if (str_starts_with($url, '/api')) {
-                \App\api\Reponse::erreur("Ressource introuvable", 404);
+                Reponse::erreur("Ressource introuvable", 404);
             } else {
                 Flight::halt(404, "Rendez-vous introuvable.");
             }
+            return;
+        }
+
+        if (str_starts_with($url, '/api/v2')) {
+            Reponse::ok(CommandePresenterV2::presenter((array)$details['rendez_vous']));
+            return;
+        }
+        if (str_starts_with($url, '/api/v1')) {
+            Reponse::ok(CommandePresenterV1::presenter((array)$details['rendez_vous']));
             return;
         }
 
@@ -161,13 +170,47 @@ class GestionnaireController {
     }
 
     // POST /gestion/appointment/report/@id
-    public static function report($id) {
+    /*public static function report($id) {
         $req = Flight::request()->data;
         try {
             self::getService()->reportConsultation((int)$id, trim((string)($req->datetime_prevue ?? '')));
             Flight::redirect('/gestion/appointment/details/' . (int)$id . '?success=' . urlencode("Le rendez-vous a été reporté."));
         } catch (Exception $e) {
             Flight::redirect('/gestion/appointment/details/' . (int)$id . '?error=' . urlencode($e->getMessage()));
+        }
+    }*/
+
+    // PUT /api/v1/commandes/@id | PUT /api/v2/commandes/@id
+    public static function updateApi($id) {
+        $url = Flight::request()->url;
+        $details = self::getService()->getDetails((int)$id);
+
+        if (!$details) {
+            \App\api\Reponse::erreur("Ressource introuvable", 404);
+            return;
+        }
+
+        $data = json_decode(Flight::request()->getBody(), true);
+        if (!is_array($data) || empty($data['datetime_prevue'])) {
+            if (str_starts_with($url, '/api/v2')) {
+                \App\api\Reponse::erreurV2('VALIDATION', 'Données invalides', ['datetime_prevue' => 'obligatoire'], 400);
+            } else {
+                \App\api\Reponse::erreur('datetime_prevue : obligatoire', 400);
+            }
+            return;
+        }
+
+        try {
+            self::getService()->reportConsultation((int)$id, trim($data['datetime_prevue']));
+            $updated = self::getService()->getDetails((int)$id);
+            
+            $presenter = str_starts_with($url, '/api/v2') 
+                ? \App\api\v2\CommandePresenterV2::presenter((array)$updated['rendez_vous'])
+                : \App\api\v1\CommandePresenterV1::presenter((array)$updated['rendez_vous']);
+
+            \App\api\Reponse::ok($presenter, 200);
+        } catch (Exception $e) {
+            \App\api\Reponse::erreur($e->getMessage(), 400);
         }
     }
 
@@ -207,11 +250,27 @@ class GestionnaireController {
     }
 
     // POST /gestion/appointment/delete-permanently/@id
-    public static function hardDelete($id) {
+    /*public static function hardDelete($id) {
         if (self::getService()->executeHardDelete((int)$id)) {
             Flight::redirect('/gestion/corbeille?success=' . urlencode("Le rendez-vous a été supprimé définitivement."));
             return;
         }
         Flight::redirect('/gestion/corbeille?error=' . urlencode("Le rendez-vous est introuvable dans la corbeille."));
+    }*/
+    // DELETE /api/v1/commandes/@id | DELETE /api/v2/commandes/@id
+    public static function deleteApi($id) {
+        $details = self::getService()->getDetails((int)$id);
+        if (!$details) {
+            \App\api\Reponse::erreur("Ressource introuvable", 404);
+            return;
+        }
+
+        // Suppression directe en base (bypass corbeille pour valider le 204 REST)
+        $db = Flight::db();
+        $stmt = $db->prepare("DELETE FROM rendez_vous WHERE id_rendez_vous = :id");
+        $stmt->execute([':id' => (int)$id]);
+
+        // Code 204 No Content : aucun corps JSON renvoyé
+        Flight::response()->status(204)->send();
     }
 }
