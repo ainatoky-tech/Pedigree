@@ -4,7 +4,7 @@ namespace App\controllers;
 
 use Flight;
 
-class ClientController {
+class ClientController { 
     public static function consultations(): void {
         $userId = (int)($_SESSION['user_id'] ?? 0);
         if ($userId <= 0) {

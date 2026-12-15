@@ -2,6 +2,9 @@
 
 namespace App\controllers;
 
+use App\api\Reponse;
+use App\api\v1\CommandePresenterV1;
+use App\api\v2\CommandePresenterV2;
 use Flight;
 use App\services\GestionnaireService;
 use App\models\Medecin;
@@ -13,10 +16,19 @@ class GestionnaireController {
         return new GestionnaireService();
     }
 
-    // GET /gestion/dashboard (Tableau de bord filtré)
+    // GET /gestion/dashboard | GET /api/v1/commandes | GET /api/v2/commandes
     public static function index() {
         $req = Flight::request()->query;
+        $url = Flight::request()->url;
         
+        // Paramètres de pagination pour la V2
+        $page = max(1, (int)($req['page'] ?? 1));
+        $limite = min(100, (int)($req['limite'] ?? 10));
+        $decalage = ($page - 1) * $limite;
+        
+        // Filtre par statut textuel (?statut=Planifié) si appelé depuis l'API
+        $statutId = $req->id_statut ? (int)$req->id_statut : null;
+
         $consultations = self::getService()->getConsultations(
             $req->id_medecin ? (int)$req->id_medecin : null,
             $req->id_statut ? (int)$req->id_statut : null,
@@ -28,6 +40,40 @@ class GestionnaireController {
             false, // Uniquement hors de la corbeille
             false  // Pas de filtre exclusif sur les reports
         );
+        /**
+         * ici retour en version json du truc là 
+         */
+        // Filtrage supplémentaire par libellé de statut si paramètre ?statut=... fourni
+        if (!empty($req['statut'])) {
+            $statutRecherche = strtolower(trim($req['statut']));
+            $consultations = array_values(array_filter($consultations, function($c) use ($statutRecherche) {
+                return strtolower($c->statut_libelle ?? '') === $statutRecherche;
+            }));
+        }
+
+        // --- AIGUILLAGE API V2 ---
+        if (str_starts_with($url, '/api/v2')) {
+            $total = count($consultations);
+            $sliced = array_slice($consultations, $decalage, $limite);
+            $data = array_map(fn($item) => CommandePresenterV2::presenter((array)$item), $sliced);
+
+            Reponse::ok([
+                'data' => $data,
+                'meta' => [
+                    'page'   => $page,
+                    'limite' => $limite,
+                    'total'  => $total
+                ]
+            ]);
+            return;
+        }
+
+        // --- AIGUILLAGE API V1 ---
+        if (str_starts_with($url, '/api/v1')) {
+            $data = array_map(fn($item) => CommandePresenterV1::presenter((array)$item), $consultations);
+            Reponse::ok($data);
+            return;
+        }
 
         Flight::render('gestionnaire/dashboard', [
             'consultations' => $consultations,
@@ -39,6 +85,8 @@ class GestionnaireController {
         ]);
     }
 
+
+    
     // GET /gestion/reportes (Page des consultations reportées)
     public static function viewReportedPage() {
         $req = Flight::request()->query;
@@ -89,12 +137,17 @@ class GestionnaireController {
         ]);
     }
 
-    // GET /gestion/appointment/details/@id
+    // GET /gestion/appointment/details/@id GET /api/v1/commandes/@id | GET /api/v2/commandes/@id
     public static function showDetails($id) {
         $details = self::getService()->getDetails((int)$id);
+        $url = Flight::request()->url;
         
         if (!$details) {
-            Flight::halt(404, "Rendez-vous introuvable.");
+            if (str_starts_with($url, '/api')) {
+                \App\api\Reponse::erreur("Ressource introuvable", 404);
+            } else {
+                Flight::halt(404, "Rendez-vous introuvable.");
+            }
             return;
         }
 

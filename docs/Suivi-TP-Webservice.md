@@ -1,8 +1,8 @@
 # Suivi — TP Webservices REST avec versions
 
 **Binôme** : ………………………………………………
-**Classe / promotion** : ………………………………………………
-**Dépôt Git** : ………………………………………………
+**Classe / promotion** : P18B
+**Dépôt Git** : https://github.com/ainatoky-tech/Pedigree.git
 
 > Remplissez ce fichier au fil du TP, après chaque partie. Il sera récupéré en fin de séance.
 > Statuts possibles : `À faire` · `En cours` · `Fait` · `Bloqué`

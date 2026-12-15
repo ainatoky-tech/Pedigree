@@ -1,6 +1,6 @@
 <?php
 
-namespace App\controllers;
+namespace App\controllers; 
 
 use App\services\AppointmentService;
 use Flight;
