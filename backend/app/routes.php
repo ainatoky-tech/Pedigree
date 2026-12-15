@@ -4,45 +4,52 @@
 // ============================================================================
 // 1. ACCÈS PUBLIC (RÔLE VISITEUR)
 // ============================================================================
-// Affichage et traitement du formulaire d'authentification
 Flight::route('GET /login', [ 'App\controllers\AuthController', 'showLoginForm' ]);
 Flight::route('POST /login', [ 'App\controllers\AuthController', 'processLogin' ]);
 Flight::route('GET /logout', [ 'App\controllers\AuthController', 'executeLogout' ]);
 
 // ============================================================================
-// 2. ACCÈS EMPLOYÉ (RÔLE UTILISATEUR)
+// 2. ESPACE CLIENT
 // ============================================================================
-// Saisie des rendez-vous et des consultations
+Flight::route('GET /client/consultations', [ 'App\controllers\ClientController', 'consultations' ]);
+
+// ============================================================================
+// 3. ACCÈS EMPLOYÉ (RÔLE UTILISATEUR)
+// ============================================================================
 Flight::route('GET /appointments/new', [ 'App\controllers\AppointmentController', 'showForm' ]);
 Flight::route('POST /appointments/new', [ 'App\controllers\AppointmentController', 'submitForm' ]);
 
 // ============================================================================
-// 3. ACCÈS RESPONSABLE (RÔLE GESTIONNAIRE)
+// 4. ACCÈS RESPONSABLE (RÔLE GESTIONNAIRE) ➔ CORRIGÉ EN /gestion
 // ============================================================================
 // Tableau de bord principal avec filtrage et recherche par mot-clé
-Flight::route('GET /gestionnaire/dashboard', [ 'App\controllers\GestionnaireController', 'index' ]);
+Flight::route('GET /gestion/dashboard', [ 'App\controllers\GestionnaireController', 'index' ]);
 
 // Page listant spécifiquement les consultations reportées
-Flight::route('GET /gestionnaire/reportes', [ 'App\controllers\GestionnaireController', 'viewReportedPage' ]);
+Flight::route('GET /gestion/reportes', [ 'App\controllers\GestionnaireController', 'viewReportedPage' ]);
+Flight::route('GET /gestion/corbeille', [ 'App\controllers\GestionnaireController', 'viewTrash' ]);
 
 // Fiche détaillée d'un rendez-vous avec historique des reports multiples
-Flight::route('GET /gestionnaire/appointment/details/@id', [ 'App\controllers\GestionnaireController', 'showDetails' ]);
+Flight::route('GET /gestion/appointment/details/@id', [ 'App\controllers\GestionnaireController', 'showDetails' ]);
+Flight::route('POST /gestion/appointment/report/@id', [ 'App\controllers\GestionnaireController', 'report' ]);
+Flight::route('POST /gestion/appointment/cancel/@id', [ 'App\controllers\GestionnaireController', 'cancel' ]);
+Flight::route('POST /gestion/appointment/complete/@id', [ 'App\controllers\GestionnaireController', 'complete' ]);
 
 // Archivage groupé en corbeille des consultations terminées et repoussées
-Flight::route('POST /gestionnaire/bulk-trash', [ 'App\controllers\GestionnaireController', 'bulkTrash' ]);
+Flight::route('POST /gestion/bulk-trash', [ 'App\controllers\GestionnaireController', 'bulkTrash' ]);
 
-// Actions de restauration et de suppression définitive sur la corbeille des consultations
-Flight::route('POST /gestionnaire/appointment/restore/@id', [ 'App\controllers\GestionnaireController', 'restore' ]);
-Flight::route('POST /gestionnaire/appointment/delete-permanently/@id', [ 'App\controllers\GestionnaireController', 'hardDelete' ]);
+// Actions de restauration et de suppression définitive sur la corbeille
+Flight::route('POST /gestion/appointment/restore/@id', [ 'App\controllers\GestionnaireController', 'restore' ]);
+Flight::route('POST /gestion/appointment/delete-permanently/@id', [ 'App\controllers\GestionnaireController', 'hardDelete' ]);
 
 // ============================================================================
-// 4. ACCÈS RESPONSABLE COMPTES (RÔLE ADMINISTRATEUR)
+// 5. ACCÈS RESPONSABLE COMPTES (RÔLE ADMINISTRATEUR)
 // ============================================================================
-// Liste du personnel avec filtre de discernement Employé / Gestionnaire
 Flight::route('GET /admin/staff', [ 'App\controllers\AdminController', 'listStaff' ]);
-
-// Changement de rôle (Promotion au cran supérieur réservée aux employés uniquement)
+Flight::route('GET /admin/staff/new', [ 'App\controllers\AdminController', 'newStaff' ]);
+Flight::route('POST /admin/staff/new', [ 'App\controllers\AdminController', 'createStaff' ]);
+Flight::route('GET /admin/staff/details/@id', [ 'App\controllers\AdminController', 'showStaffDetails' ]);
 Flight::route('POST /admin/staff/promote/@id', [ 'App\controllers\AdminController', 'promote' ]);
-
-// Mise en corbeille d'un utilisateur (Suppression logique avec deleted_at)
 Flight::route('POST /admin/staff/trash/@id', [ 'App\controllers\AdminController', 'trash' ]);
+Flight::route('POST /admin/staff/restore/@id', [ 'App\controllers\AdminController', 'restore' ]);
+Flight::route('POST /admin/staff/delete-permanently/@id', [ 'App\controllers\AdminController', 'deletePermanently' ]);

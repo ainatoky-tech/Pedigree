@@ -4,8 +4,8 @@
 require_once __DIR__ . '/../vendor/autoload.php';
 
 // 1. CONFIGURATION ET PROTECTION DE LA BASE SQLITE3
-// Vous gérez vous-même l'importation de votre schéma dans db.sqlite
-Flight::register('db', 'PDO', ['sqlite:' . __DIR__ . '/../config/db.sqlite'], function(PDO $db): void {
+$databasePath = __DIR__ . '/../config/db.sqlite';
+Flight::register('db', 'PDO', ['sqlite:' . $databasePath], function(PDO $db): void {
     $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $db->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_OBJ);
     // Activation obligatoire des contraintes de clés étrangères (Cascades)

@@ -17,13 +17,8 @@ class AdminService {
     /**
      * Modifie le rôle du personnel (Promotion au cran supérieur réservée aux employés uniquement)
      */
-    public function promoteEmployeeToManager(int $id_utilisateur, string $currentRole): bool {
-        // Règle de contrôle stricte côté serveur (Besoin Autorisation)
-        if ($currentRole !== 'Utilisateur') {
-            throw new Exception("Opération interdite : Seul un compte employé (Utilisateur) peut passer au cran supérieur.");
-        }
-        // Mise à jour de la table de liaison, le rôle de Gestionnaire porte l'ID 2
-        return Utilisateur_role::updateRole($id_utilisateur, 2);
+    public function promoteEmployeeToManager(int $id_utilisateur): bool {
+        return Utilisateur_role::promoteEmployeeToManager($id_utilisateur);
     }
 
     /**
@@ -45,5 +40,52 @@ class AdminService {
      */
     public function terminateStaffMember(int $id_utilisateur): bool { 
         return Utilisateur::hardDeleteStaff($id_utilisateur); 
+    }
+
+    public function getStaffDetails(int $id_utilisateur): ?object {
+        return Utilisateur::getStaffDetails($id_utilisateur);
+    }
+
+    public function createStaff(
+        string $nom,
+        string $prenom,
+        string $email,
+        string $tel,
+        string $password,
+        string $passwordConfirmation,
+        string $roleLabel
+    ): int {
+        $nom = trim($nom);
+        $prenom = trim($prenom);
+        $email = trim($email);
+        $tel = trim($tel);
+
+        if ($nom === '' || $prenom === '' || $email === '' || $tel === '' || $password === '') {
+            throw new Exception("Tous les champs sont obligatoires.");
+        }
+        if (strlen($nom) > 100 || strlen($prenom) > 100 || strlen($email) > 150 || strlen($tel) > 20) {
+            throw new Exception("Un ou plusieurs champs dépassent la longueur autorisée.");
+        }
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            throw new Exception("L'adresse e-mail n'est pas valide.");
+        }
+        if (strlen($password) < 10) {
+            throw new Exception("Le mot de passe doit contenir au moins 10 caractères.");
+        }
+        if ($password !== $passwordConfirmation) {
+            throw new Exception("La confirmation du mot de passe ne correspond pas.");
+        }
+        if (!in_array($roleLabel, ['Utilisateur', 'Gestionnaire'], true)) {
+            throw new Exception("Le rôle demandé n'est pas autorisé.");
+        }
+
+        return Utilisateur::createStaff(
+            $nom,
+            $prenom,
+            $email,
+            $tel,
+            password_hash($password, PASSWORD_DEFAULT),
+            $roleLabel
+        );
     }
 }

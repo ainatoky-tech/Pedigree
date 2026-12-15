@@ -1,0 +1,334 @@
+[2026-12-15T06:07:54.752Z] Dev Containers 0.489.0 in VS Code 1.149.0 (fd90a6deb021003d28f232fd2199a70348aa3d28).
+[2026-12-15T06:07:54.752Z] Start: Resolving Remote
+[2026-12-15T06:07:54.791Z] Setting up container for folder or workspace: c:\Toky\Gitlab\Pedigree
+[2026-12-15T06:07:54.791Z] Context: desktop-linux
+[2026-12-15T06:07:54.807Z] Start: Run: wsl -l -v
+[2026-12-15T06:07:54.912Z] Stop (105 ms): Run: wsl -l -v
+[2026-12-15T06:07:54.916Z] Start: Run: wsl -d docker-desktop -e /bin/sh -c echo ~
+[2026-12-15T06:07:55.198Z] Stop (282 ms): Run: wsl -d docker-desktop -e /bin/sh -c echo ~
+[2026-12-15T06:07:55.203Z] Start: Run: wsl -d docker-desktop -e /bin/sh -c cd '/root' && /bin/sh
+[2026-12-15T06:07:55.220Z] Start: Run in host: id -un
+[2026-12-15T06:07:55.379Z] root
+[2026-12-15T06:07:55.380Z] 
+[2026-12-15T06:07:55.380Z] Stop (160 ms): Run in host: id -un
+[2026-12-15T06:07:55.381Z] Start: Run in host:  (command -v getent >/dev/null 2>&1 && getent passwd 'root' || grep -E '^root|^[^:]*:[^:]*:root:' /etc/passwd || true)
+[2026-12-15T06:07:55.385Z] Stop (4 ms): Run in host:  (command -v getent >/dev/null 2>&1 && getent passwd 'root' || grep -E '^root|^[^:]*:[^:]*:root:' /etc/passwd || true)
+[2026-12-15T06:07:55.386Z] Start: Run in host: echo ~
+[2026-12-15T06:07:55.389Z] /root
+[2026-12-15T06:07:55.389Z] 
+[2026-12-15T06:07:55.389Z] Stop (3 ms): Run in host: echo ~
+[2026-12-15T06:07:55.390Z] Start: Run in host: test -f '/root/.vscode-server/cli/servers/Stable-fd90a6deb021003d28f232fd2199a70348aa3d28/server/node'
+[2026-12-15T06:07:55.393Z] 
+[2026-12-15T06:07:55.393Z] 
+[2026-12-15T06:07:55.394Z] Exit code 1
+[2026-12-15T06:07:55.394Z] Stop (4 ms): Run in host: test -f '/root/.vscode-server/cli/servers/Stable-fd90a6deb021003d28f232fd2199a70348aa3d28/server/node'
+[2026-12-15T06:07:55.394Z] Start: Run in host: test -f '/root/.vscode/cli/servers/Stable-fd90a6deb021003d28f232fd2199a70348aa3d28/server/node'
+[2026-12-15T06:07:55.397Z] 
+[2026-12-15T06:07:55.398Z] 
+[2026-12-15T06:07:55.398Z] Exit code 1
+[2026-12-15T06:07:55.398Z] Stop (4 ms): Run in host: test -f '/root/.vscode/cli/servers/Stable-fd90a6deb021003d28f232fd2199a70348aa3d28/server/node'
+[2026-12-15T06:07:55.398Z] Start: Run in host: test -f '/root/.vscode-server/bin/fd90a6deb021003d28f232fd2199a70348aa3d28/node'
+[2026-12-15T06:07:55.401Z] 
+[2026-12-15T06:07:55.402Z] 
+[2026-12-15T06:07:55.402Z] Exit code 1
+[2026-12-15T06:07:55.402Z] Stop (4 ms): Run in host: test -f '/root/.vscode-server/bin/fd90a6deb021003d28f232fd2199a70348aa3d28/node'
+[2026-12-15T06:07:55.403Z] Start: Run in host: test -f '/root/.vscode-remote-containers/bin/fd90a6deb021003d28f232fd2199a70348aa3d28/node'
+[2026-12-15T06:07:55.406Z] 
+[2026-12-15T06:07:55.406Z] 
+[2026-12-15T06:07:55.406Z] Exit code 1
+[2026-12-15T06:07:55.407Z] Stop (4 ms): Run in host: test -f '/root/.vscode-remote-containers/bin/fd90a6deb021003d28f232fd2199a70348aa3d28/node'
+[2026-12-15T06:07:55.407Z] Start: Run in host: uname -s
+[2026-12-15T06:07:55.411Z] Linux
+[2026-12-15T06:07:55.411Z] 
+[2026-12-15T06:07:55.411Z] Stop (4 ms): Run in host: uname -s
+[2026-12-15T06:07:55.412Z] Start: Run in host: uname -m
+[2026-12-15T06:07:55.415Z] x86_64
+[2026-12-15T06:07:55.415Z] 
+[2026-12-15T06:07:55.416Z] Stop (4 ms): Run in host: uname -m
+[2026-12-15T06:07:55.416Z] Start: Run in host: (cat /etc/os-release || cat /usr/lib/os-release) 2>/dev/null
+[2026-12-15T06:07:55.421Z] PRETTY_NAME="Docker Desktop"
+[2026-12-15T06:07:55.421Z] 
+[2026-12-15T06:07:55.421Z] Stop (5 ms): Run in host: (cat /etc/os-release || cat /usr/lib/os-release) 2>/dev/null
+[2026-12-15T06:08:05.087Z] Start: Installing VS Code Server
+[2026-12-15T06:08:05.087Z] Start: Run in host: mkdir -p /root/.vscode-remote-containers/bin/fd90a6deb021003d28f232fd2199a70348aa3d28_1797314885087
+[2026-12-15T06:08:05.092Z] 
+[2026-12-15T06:08:05.092Z] mkdir: can't create directory '/root/.vscode-remote-containers/bin/fd90a6deb021003d28f232fd2199a70348aa3d28_1797314885087': Read-only file system
+[2026-12-15T06:08:05.092Z] Exit code 1
+[2026-12-15T06:08:05.093Z] Stop (6 ms): Run in host: mkdir -p /root/.vscode-remote-containers/bin/fd90a6deb021003d28f232fd2199a70348aa3d28_1797314885087
+[2026-12-15T06:08:05.093Z] Start: Run in host: rm -rf /root/.vscode-remote-containers/bin/fd90a6deb021003d28f232fd2199a70348aa3d28_1797314885087
+[2026-12-15T06:08:05.095Z] 
+[2026-12-15T06:08:05.095Z] 
+[2026-12-15T06:08:05.095Z] Stop (2 ms): Run in host: rm -rf /root/.vscode-remote-containers/bin/fd90a6deb021003d28f232fd2199a70348aa3d28_1797314885087
+[2026-12-15T06:08:05.095Z] Stop (8 ms): Installing VS Code Server
+[2026-12-15T06:08:05.095Z] Could not connect to WSL.
+[2026-12-15T06:08:05.095Z] Command in host failed: mkdir -p /root/.vscode-remote-containers/bin/fd90a6deb021003d28f232fd2199a70348aa3d28_1797314885087
+[2026-12-15T06:08:05.096Z] mkdir: can't create directory '/root/.vscode-remote-containers/bin/fd90a6deb021003d28f232fd2199a70348aa3d28_1797314885087': Read-only file system
+[2026-12-15T06:08:05.100Z] Start: Check Docker is running
+[2026-12-15T06:08:05.100Z] Start: Run: docker version
+[2026-12-15T06:08:05.230Z] Client: Docker Engine - Community
+ Version:           29.10.1
+ API version:       1.57
+ Go version:        go1.27.4
+ Git commit:        c48360f
+ Built:             Tue Nov 24 19:49:13 2026
+ OS/Arch:           windows/amd64
+ Context:           desktop-linux
+
+[2026-12-15T06:08:05.231Z] Server: Docker Desktop 4.102.0 (247973)
+ Engine:
+  Version:          29.10.1
+  API version:      1.57 (minimum version 1.40)
+  Go version:       go1.27.4
+  Git commit:       54cd494
+  Built:            Tue Nov 24 19:44:43 2026
+  OS/Arch:          linux/amd64
+  Experimental:     false
+ containerd:
+  Version:          v2.4.2
+  GitCommit:        b7a25261e029d68978bbf290df0a62fc819b3c51
+ runc:
+  Version:          1.5.3
+  GitCommit:        v1.5.3-0-g46365c62
+ docker-init:
+  Version:          0.19.0
+  GitCommit:        de40ad0
+[2026-12-15T06:08:05.245Z] Stop (145 ms): Run: docker version
+[2026-12-15T06:08:05.245Z] Stop (145 ms): Check Docker is running
+[2026-12-15T06:08:05.247Z] Start: Run: docker volume ls -q
+[2026-12-15T06:08:05.357Z] Stop (110 ms): Run: docker volume ls -q
+[2026-12-15T06:08:05.358Z] Start: Run: docker ps -q -a --filter label=vsch.local.folder=c:\Toky\Gitlab\Pedigree --filter label=vsch.quality=stable
+[2026-12-15T06:08:05.467Z] Stop (109 ms): Run: docker ps -q -a --filter label=vsch.local.folder=c:\Toky\Gitlab\Pedigree --filter label=vsch.quality=stable
+[2026-12-15T06:08:05.468Z] Start: Run: docker ps -q -a --filter label=devcontainer.local_folder=c:\Toky\Gitlab\Pedigree --filter label=devcontainer.config_file=c:\Toky\Gitlab\Pedigree\.devcontainer\devcontainer.json
+[2026-12-15T06:08:05.608Z] Stop (140 ms): Run: docker ps -q -a --filter label=devcontainer.local_folder=c:\Toky\Gitlab\Pedigree --filter label=devcontainer.config_file=c:\Toky\Gitlab\Pedigree\.devcontainer\devcontainer.json
+[2026-12-15T06:08:05.608Z] Start: Run: docker inspect --type container 14b5a7549b8d
+[2026-12-15T06:08:05.728Z] Stop (120 ms): Run: docker inspect --type container 14b5a7549b8d
+[2026-12-15T06:08:05.729Z] Start: Run: docker ps -q -a --filter label=devcontainer.local_folder=c:\Toky\Gitlab\Pedigree --filter label=devcontainer.config_file=c:\Toky\Gitlab\Pedigree\.devcontainer\devcontainer.json
+[2026-12-15T06:08:05.847Z] Stop (118 ms): Run: docker ps -q -a --filter label=devcontainer.local_folder=c:\Toky\Gitlab\Pedigree --filter label=devcontainer.config_file=c:\Toky\Gitlab\Pedigree\.devcontainer\devcontainer.json
+[2026-12-15T06:08:05.848Z] Start: Run: docker inspect --type container 14b5a7549b8d
+[2026-12-15T06:08:05.947Z] Stop (99 ms): Run: docker inspect --type container 14b5a7549b8d
+[2026-12-15T06:08:05.949Z] Running Dev Containers CLI:   up --user-data-folder c:\Users\admin\AppData\Roaming\Code\User\globalStorage\ms-vscode-remote.remote-containers\data --container-session-data-folder /tmp/devcontainers-ace36801-5d2c-4599-8605-295dbbbdea6a1797314873665 --workspace-folder c:\Toky\Gitlab\Pedigree --workspace-mount-consistency cached --gpu-availability detect --id-label devcontainer.local_folder=c:\Toky\Gitlab\Pedigree --id-label devcontainer.config_file=c:\Toky\Gitlab\Pedigree\.devcontainer\devcontainer.json --log-level debug --log-format json --config c:\Toky\Gitlab\Pedigree\.devcontainer\devcontainer.json --default-user-env-probe loginInteractiveShell --mount type=volume,source=vscode,target=/vscode,external=true --skip-post-create --update-remote-user-uid-default on --mount-workspace-git-root --terminal-columns 168 --terminal-rows 18 --include-configuration --include-merged-configuration
+[2026-12-15T06:08:05.955Z] ProxyResolver#loadSystemCertificates count (5ms)
+[2026-12-15T06:08:05.991Z] ProxyResolver#filterExpiredCertificates count filtered
+[2026-12-15T06:08:06.251Z] Start: Run: C:\Program Files\Microsoft VS Code\Code.exe c:\Users\admin\.vscode\extensions\ms-vscode-remote.remote-containers-0.489.0\dist\spec-node\devContainersSpecCLI.js up --user-data-folder c:\Users\admin\AppData\Roaming\Code\User\globalStorage\ms-vscode-remote.remote-containers\data --container-session-data-folder /tmp/devcontainers-ace36801-5d2c-4599-8605-295dbbbdea6a1797314873665 --workspace-folder c:\Toky\Gitlab\Pedigree --workspace-mount-consistency cached --gpu-availability detect --id-label devcontainer.local_folder=c:\Toky\Gitlab\Pedigree --id-label devcontainer.config_file=c:\Toky\Gitlab\Pedigree\.devcontainer\devcontainer.json --log-level debug --log-format json --config c:\Toky\Gitlab\Pedigree\.devcontainer\devcontainer.json --default-user-env-probe loginInteractiveShell --mount type=volume,source=vscode,target=/vscode,external=true --skip-post-create --update-remote-user-uid-default on --mount-workspace-git-root --terminal-columns 168 --terminal-rows 18 --include-configuration --include-merged-configuration
+[2026-12-15T06:08:06.474Z] @devcontainers/cli 0.92.0. Node.js v24.22.3. win32 10.0.26300 x64.
+[2026-12-15T06:08:06.474Z] Start: Run: docker buildx version
+[2026-12-15T06:08:06.752Z] Stop (278 ms): Run: docker buildx version
+[2026-12-15T06:08:06.752Z] github.com/docker/buildx v0.39.0 360040a78d6113dc84e5d4dcdf0f438e1be7a41f
+[2026-12-15T06:08:06.752Z] 
+[2026-12-15T06:08:06.752Z] Start: Run: docker -v
+[2026-12-15T06:08:06.848Z] Stop (96 ms): Run: docker -v
+[2026-12-15T06:08:06.848Z] Start: Run: docker version --format {{.Server.Version}}
+[2026-12-15T06:08:06.979Z] Stop (131 ms): Run: docker version --format {{.Server.Version}}
+[2026-12-15T06:08:06.979Z] 29.10.1
+[2026-12-15T06:08:06.979Z] 
+[2026-12-15T06:08:06.979Z] Start: Resolving Remote
+[2026-12-15T06:08:06.985Z] Start: Run: docker compose version --short
+[2026-12-15T06:08:07.194Z] Stop (209 ms): Run: docker compose version --short
+[2026-12-15T06:08:07.194Z] Docker Compose version: 5.8.1
+[2026-12-15T06:08:07.195Z] Start: Run: docker compose -f c:\Toky\Gitlab\Pedigree\docker-compose.yml --profile * config
+[2026-12-15T06:08:07.494Z] Stop (299 ms): Run: docker compose -f c:\Toky\Gitlab\Pedigree\docker-compose.yml --profile * config
+[2026-12-15T06:08:07.494Z] name: pedigree
+services:
+  app:
+    container_name: BackendPedigree
+    image: php-for-framework:latest
+    networks:
+      database-network: null
+      dev-network: null
+    volumes:
+      - type: bind
+        source: C:\Users\admin\.ssh
+        target: /root/.ssh
+        read_only: true
+      - type: bind
+        source: c:\Toky\Gitlab\Pedigree
+        target: /var/www/html
+      - type: bind
+        source: c:\Toky\Gitlab\Pedigree\docker\apache2\000-default.conf
+        target: /etc/apache2/sites-available/000-default.conf
+      - type: volume
+        source: extension
+        target: /root/.vscode-server/extensions
+      - type: volume
+        source: volume-web
+        target: /root/.php
+        volume:
+          subpath: SS/php-cache
+    ports:
+      - mode: ingress
+        target: 80
+        published: "8080"
+        protocol: tcp
+  frontend:
+    container_name: FrontendPedigree
+    environment:
+      NODE_ENV: development
+    image: javascript:1.0
+    networks:
+      dev-network: null
+    volumes:
+      - type: bind
+        source: c:\Toky\Gitlab\Pedigree
+        target: /app
+      - type: volume
+        source: extension
+        target: /root/.vscode-server/extensions
+    working_dir: /app
+    ports:
+      - mode: ingress
+        target: 3000
+        published: "3010"
+        protocol: tcp
+    stdin_open: true
+    tty: true
+networks:
+  database-network:
+    name: database-network
+    external: true
+  dev-network:
+    name: dev-network
+    external: true
+volumes:
+  extension:
+    name: extension
+    external: true
+  volume-web:
+    name: volume-web
+    external: true
+[2026-12-15T06:08:07.500Z] Start: Run: docker ps -q -a --filter label=com.docker.compose.project=pedigree --filter label=com.docker.compose.service=app
+[2026-12-15T06:08:07.639Z] Stop (139 ms): Run: docker ps -q -a --filter label=com.docker.compose.project=pedigree --filter label=com.docker.compose.service=app
+[2026-12-15T06:08:07.639Z] Start: Run: docker inspect --type container 14b5a7549b8d
+[2026-12-15T06:08:07.746Z] Stop (107 ms): Run: docker inspect --type container 14b5a7549b8d
+[2026-12-15T06:08:07.747Z] Start: Run: docker events --format {{json .}} --filter event=start
+[2026-12-15T06:08:07.763Z] PersistedPath=c:\Users\admin\AppData\Roaming\Code\User\globalStorage\ms-vscode-remote.remote-containers\data, ContainerHasLabels=true
+[2026-12-15T06:08:07.763Z] Container was created with these config files: c:\Toky\Gitlab\Pedigree\docker-compose.yml,c:\Users\admin\AppData\Roaming\Code\User\globalStorage\ms-vscode-remote.remote-containers\data\docker-compose\docker-compose.devcontainer.containerFeatures-1796970939547-e7b00eab-bde2-4fea-8640-bf5311504bc3.yml
+[2026-12-15T06:08:07.763Z] Expected to find a docker-compose file prefixed with docker-compose.devcontainer.build, but did not.
+[2026-12-15T06:08:07.763Z] Expected c:\Users\admin\AppData\Roaming\Code\User\globalStorage\ms-vscode-remote.remote-containers\data\docker-compose\docker-compose.devcontainer.containerFeatures-1796970939547-e7b00eab-bde2-4fea-8640-bf5311504bc3.yml to exist, but it did not
+[2026-12-15T06:08:07.765Z] Start: Run: docker compose -f c:\Toky\Gitlab\Pedigree\docker-compose.yml --profile * config
+[2026-12-15T06:08:08.054Z] Stop (289 ms): Run: docker compose -f c:\Toky\Gitlab\Pedigree\docker-compose.yml --profile * config
+[2026-12-15T06:08:08.055Z] name: pedigree
+services:
+  app:
+    container_name: BackendPedigree
+    image: php-for-framework:latest
+    networks:
+      database-network: null
+      dev-network: null
+    volumes:
+      - type: bind
+        source: C:\Users\admin\.ssh
+        target: /root/.ssh
+        read_only: true
+      - type: bind
+        source: c:\Toky\Gitlab\Pedigree
+        target: /var/www/html
+      - type: bind
+        source: c:\Toky\Gitlab\Pedigree\docker\apache2\000-default.conf
+        target: /etc/apache2/sites-available/000-default.conf
+      - type: volume
+        source: extension
+        target: /root/.vscode-server/extensions
+      - type: volume
+        source: volume-web
+        target: /root/.php
+        volume:
+          subpath: SS/php-cache
+    ports:
+      - mode: ingress
+        target: 80
+        published: "8080"
+        protocol: tcp
+  frontend:
+    container_name: FrontendPedigree
+    environment:
+      NODE_ENV: development
+    image: javascript:1.0
+    networks:
+      dev-network: null
+    volumes:
+      - type: bind
+        source: c:\Toky\Gitlab\Pedigree
+        target: /app
+      - type: volume
+        source: extension
+        target: /root/.vscode-server/extensions
+    working_dir: /app
+    ports:
+      - mode: ingress
+        target: 3000
+        published: "3010"
+        protocol: tcp
+    stdin_open: true
+    tty: true
+networks:
+  database-network:
+    name: database-network
+    external: true
+  dev-network:
+    name: dev-network
+    external: true
+volumes:
+  extension:
+    name: extension
+    external: true
+  volume-web:
+    name: volume-web
+    external: true
+[2026-12-15T06:08:08.056Z] Start: Run: docker inspect --type image php-for-framework:latest
+[2026-12-15T06:08:08.213Z] Stop (157 ms): Run: docker inspect --type image php-for-framework:latest
+[2026-12-15T06:08:08.217Z] Start: Run: docker inspect --type image php-for-framework:latest
+[2026-12-15T06:08:08.362Z] Stop (145 ms): Run: docker inspect --type image php-for-framework:latest
+[2026-12-15T06:08:08.362Z] Docker Compose override file for creating container:
+services:
+  'app':
+    entrypoint: ["/bin/sh", "-c", "echo Container started\n
+trap \"exit 0\" 15\n
+\n
+exec \"$$@\"\n
+while sleep 1 & wait $$!; do :; done", "-", "docker-php-entrypoint"]
+    command: ["apache2-foreground"]
+    labels:
+      - 'devcontainer.local_folder=c:\Toky\Gitlab\Pedigree'
+      - 'devcontainer.config_file=c:\Toky\Gitlab\Pedigree\.devcontainer\devcontainer.json'
+      - 'devcontainer.metadata=[{"customizations":{"vscode":{"settings":{"php.suggest.basic":false,"intelephense.completion.insertUseDeclaration":true,"search.exclude":{"**/vendor/**":true,"**/node_modules/**":true}},"extensions":[]}},"remoteUser":"root","forwardPorts":[8080,3010]}]'
+    volumes:
+      - vscode:/vscode
+volumes:
+  
+  vscode:
+    external: true
+[2026-12-15T06:08:08.362Z] Writing docker-compose.devcontainer.containerFeatures-1797314888362-14295be9-84bf-4d19-bd99-2147316914fb.yml to c:\Users\admin\AppData\Roaming\Code\User\globalStorage\ms-vscode-remote.remote-containers\data\docker-compose
+[2026-12-15T06:08:08.364Z] Start: Run: docker compose --project-name pedigree -f c:\Toky\Gitlab\Pedigree\docker-compose.yml -f c:\Users\admin\AppData\Roaming\Code\User\globalStorage\ms-vscode-remote.remote-containers\data\docker-compose\docker-compose.devcontainer.containerFeatures-1797314888362-14295be9-84bf-4d19-bd99-2147316914fb.yml up -d --no-recreate
+[2026-12-15T06:08:08.444Z] 
+[2026-12-15T06:08:08.819Z] [+] up 0/2
+- Container BackendPedigree  Starting0.1s
+- Container FrontendPedigree Starting0.1s
+]0;C:\Users\admin\AppData\Local\Programs\DockerDesktop\resources\bin\docker.exe
+[2026-12-15T06:08:08.842Z] 
+[2026-12-15T06:08:08.919Z]  - Container BackendPedigree  Starting0.2s
+ - Container FrontendPedigree Starting0.2s
+[2026-12-15T06:08:08.937Z] 
+[2026-12-15T06:08:09.019Z]  - Container BackendPedigree  Starting0.3s
+ - Container FrontendPedigree Starting0.3s
+[2026-12-15T06:08:09.038Z] 
+[2026-12-15T06:08:09.103Z] [+] up 2/2
+ ✘ Container BackendPedigree  Error response from daemon: cannot access path /var/lib/docker/volumes/extension/_data/php: lstat /var/lib/docker/volumes/extensio... 0.4s
+ ✔ Container FrontendPedigree Started0.3s
+[2026-12-15T06:08:09.125Z] Error response from daemon: cannot access path /var/lib/docker/volumes/extension/_data/php: lstat /var/lib/docker/volumes/extension/_data/php: no such file or directory
+[2026-12-15T06:08:09.232Z] 
+What's next:
+[2026-12-15T06:08:09.251Z]     Debug this Compose error with Gordon → docker ai "help me fix this compose error"
+[2026-12-15T06:08:10.258Z] Stop (1894 ms): Run: docker compose --project-name pedigree -f c:\Toky\Gitlab\Pedigree\docker-compose.yml -f c:\Users\admin\AppData\Roaming\Code\User\globalStorage\ms-vscode-remote.remote-containers\data\docker-compose\docker-compose.devcontainer.containerFeatures-1797314888362-14295be9-84bf-4d19-bd99-2147316914fb.yml up -d --no-recreate
+[2026-12-15T06:08:10.294Z] Error: Command failed: docker compose --project-name pedigree -f c:\Toky\Gitlab\Pedigree\docker-compose.yml -f c:\Users\admin\AppData\Roaming\Code\User\globalStorage\ms-vscode-remote.remote-containers\data\docker-compose\docker-compose.devcontainer.containerFeatures-1797314888362-14295be9-84bf-4d19-bd99-2147316914fb.yml up -d --no-recreate
+[2026-12-15T06:08:10.295Z]     at _5 (c:\Users\admin\.vscode\extensions\ms-vscode-remote.remote-containers-0.489.0\dist\spec-node\devContainersSpecCLI.js:452:3345)
+[2026-12-15T06:08:10.295Z]     at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+[2026-12-15T06:08:10.295Z]     at async x5 (c:\Users\admin\.vscode\extensions\ms-vscode-remote.remote-containers-0.489.0\dist\spec-node\devContainersSpecCLI.js:432:4058)
+[2026-12-15T06:08:10.296Z]     at async sU (c:\Users\admin\.vscode\extensions\ms-vscode-remote.remote-containers-0.489.0\dist\spec-node\devContainersSpecCLI.js:506:4884)
+[2026-12-15T06:08:10.296Z]     at async HA (c:\Users\admin\.vscode\extensions\ms-vscode-remote.remote-containers-0.489.0\dist\spec-node\devContainersSpecCLI.js:506:5830)
+[2026-12-15T06:08:10.296Z]     at async JH (c:\Users\admin\.vscode\extensions\ms-vscode-remote.remote-containers-0.489.0\dist\spec-node\devContainersSpecCLI.js:687:235)
+[2026-12-15T06:08:10.297Z]     at async QH (c:\Users\admin\.vscode\extensions\ms-vscode-remote.remote-containers-0.489.0\dist\spec-node\devContainersSpecCLI.js:686:16707)
+[2026-12-15T06:08:10.297Z]     at async c:\Users\admin\.vscode\extensions\ms-vscode-remote.remote-containers-0.489.0\dist\spec-node\devContainersSpecCLI.js:506:1917
+[2026-12-15T06:08:10.336Z] Stop (4085 ms): Run: C:\Program Files\Microsoft VS Code\Code.exe c:\Users\admin\.vscode\extensions\ms-vscode-remote.remote-containers-0.489.0\dist\spec-node\devContainersSpecCLI.js up --user-data-folder c:\Users\admin\AppData\Roaming\Code\User\globalStorage\ms-vscode-remote.remote-containers\data --container-session-data-folder /tmp/devcontainers-ace36801-5d2c-4599-8605-295dbbbdea6a1797314873665 --workspace-folder c:\Toky\Gitlab\Pedigree --workspace-mount-consistency cached --gpu-availability detect --id-label devcontainer.local_folder=c:\Toky\Gitlab\Pedigree --id-label devcontainer.config_file=c:\Toky\Gitlab\Pedigree\.devcontainer\devcontainer.json --log-level debug --log-format json --config c:\Toky\Gitlab\Pedigree\.devcontainer\devcontainer.json --default-user-env-probe loginInteractiveShell --mount type=volume,source=vscode,target=/vscode,external=true --skip-post-create --update-remote-user-uid-default on --mount-workspace-git-root --terminal-columns 168 --terminal-rows 18 --include-configuration --include-merged-configuration
+[2026-12-15T06:08:10.337Z] Exit code 1
+[2026-12-15T06:08:10.352Z] Command failed: C:\Program Files\Microsoft VS Code\Code.exe c:\Users\admin\.vscode\extensions\ms-vscode-remote.remote-containers-0.489.0\dist\spec-node\devContainersSpecCLI.js up --user-data-folder c:\Users\admin\AppData\Roaming\Code\User\globalStorage\ms-vscode-remote.remote-containers\data --container-session-data-folder /tmp/devcontainers-ace36801-5d2c-4599-8605-295dbbbdea6a1797314873665 --workspace-folder c:\Toky\Gitlab\Pedigree --workspace-mount-consistency cached --gpu-availability detect --id-label devcontainer.local_folder=c:\Toky\Gitlab\Pedigree --id-label devcontainer.config_file=c:\Toky\Gitlab\Pedigree\.devcontainer\devcontainer.json --log-level debug --log-format json --config c:\Toky\Gitlab\Pedigree\.devcontainer\devcontainer.json --default-user-env-probe loginInteractiveShell --mount type=volume,source=vscode,target=/vscode,external=true --skip-post-create --update-remote-user-uid-default on --mount-workspace-git-root --terminal-columns 168 --terminal-rows 18 --include-configuration --include-merged-configuration
+[2026-12-15T06:08:10.353Z] Exit code 1

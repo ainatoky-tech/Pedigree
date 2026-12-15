@@ -10,15 +10,17 @@ class RendezVous {
     private ?int $id_rendez_vous;
     private int $id_animal;
     private int $id_medecin;
+    private int $id_cabinet;
     private string $cabinet;
     private string $datetime_prevue;
     private int $id_statut;
     private bool $inCorbeille;
 
-    public function __construct(?int $id_rendez_vous, int $id_animal, int $id_medecin, string $cabinet, string $datetime_prevue, int $id_statut, bool $inCorbeille = false) {
+    public function __construct(?int $id_rendez_vous, int $id_animal, int $id_medecin, int $id_cabinet, string $cabinet, string $datetime_prevue, int $id_statut, bool $inCorbeille = false) {
         $this->id_rendez_vous = $id_rendez_vous;
         $this->id_animal = $id_animal;
         $this->id_medecin = $id_medecin;
+        $this->id_cabinet = $id_cabinet;
         $this->cabinet = $cabinet;
         $this->datetime_prevue = $datetime_prevue;
         $this->id_statut = $id_statut;
@@ -31,11 +33,13 @@ class RendezVous {
         $db = Flight::db();
         $db->beginTransaction();
         try {
-            $stmt = $db->prepare("INSERT INTO rendez_vous (id_animal, id_medecin, cabinet, datetime_prevue, id_statut, inCorbeille) 
-                                 VALUES (:animal, :medecin, :cabinet, :dt, :statut, :corbeille)");
+            $stmt = $db->prepare("INSERT INTO rendez_vous
+                                 (id_animal, id_medecin, id_cabinet, cabinet, datetime_prevue, id_statut, inCorbeille)
+                                 VALUES (:animal, :medecin, :id_cabinet, :cabinet, :dt, :statut, :corbeille)");
             $stmt->execute([
                 ':animal' => $this->id_animal,
                 ':medecin' => $this->id_medecin,
+                ':id_cabinet' => $this->id_cabinet,
                 ':cabinet' => $this->cabinet,
                 ':dt' => $this->datetime_prevue,
                 ':statut' => $this->id_statut,
@@ -56,16 +60,45 @@ class RendezVous {
     }
 
     
-    public static function report(int $id_rdv, string $ancienne_date, string $nouvelle_date): bool {
+    public static function report(int $id_rdv, string $nouvelle_date): bool {
         $db = Flight::db();
         $db->beginTransaction();
         try {
+            $stmtCurrent = $db->prepare("SELECT r.datetime_prevue, r.inCorbeille, s.libelle as statut_libelle
+                                         FROM rendez_vous r
+                                         JOIN statut_rendez_vous s ON r.id_statut = s.id_statut
+                                         WHERE r.id_rendez_vous = :id");
+            $stmtCurrent->execute([':id' => $id_rdv]);
+            $current = $stmtCurrent->fetch(PDO::FETCH_OBJ);
+            if (!$current || (int)$current->inCorbeille === 1) {
+                throw new Exception("Le rendez-vous est introuvable ou se trouve dans la corbeille.");
+            }
+            if (in_array($current->statut_libelle, ['Annulé', 'Terminé'], true)) {
+                throw new Exception("Un rendez-vous annulé ou terminé ne peut pas être reporté.");
+            }
+            if ($current->datetime_prevue === $nouvelle_date) {
+                throw new Exception("La nouvelle date doit être différente de la date actuelle.");
+            }
+
+            $idStatutReporte = StatutRendezVous::getIdByLabel('Repoussé');
+            if ($idStatutReporte === null) {
+                throw new Exception("Le statut Repoussé est introuvable.");
+            }
+
             $stmtReport = $db->prepare("INSERT INTO report_rendez_vous (id_rendez_vous, date_consultation_origine, date_report) 
                                         VALUES (:id, :ancienne, :nouvelle)");
-            $stmtReport->execute([':id' => $id_rdv, ':ancienne' => $ancienne_date, ':nouvelle' => $nouvelle_date]);
+            $stmtReport->execute([
+                ':id' => $id_rdv,
+                ':ancienne' => $current->datetime_prevue,
+                ':nouvelle' => $nouvelle_date
+            ]);
 
-            $stmtUpdate = $db->prepare("UPDATE rendez_vous SET id_statut = 2, datetime_prevue = :nouvelle WHERE id_rendez_vous = :id");
-            $stmtUpdate->execute([':nouvelle' => $nouvelle_date, ':id' => $id_rdv]);
+            $stmtUpdate = $db->prepare("UPDATE rendez_vous SET id_statut = :statut, datetime_prevue = :nouvelle WHERE id_rendez_vous = :id");
+            $stmtUpdate->execute([
+                ':statut' => $idStatutReporte,
+                ':nouvelle' => $nouvelle_date,
+                ':id' => $id_rdv
+            ]);
 
             $stmtAudit = $db->prepare("INSERT INTO journal_audit (id_rendez_vous, action) VALUES (:id, 'reporté')");
             $stmtAudit->execute([':id' => $id_rdv]);
@@ -74,6 +107,52 @@ class RendezVous {
             return true;
         } catch (Exception $e) {
             $db->rollBack();
+            throw $e;
+        }
+    }
+
+    public static function changeStatus(int $id_rdv, string $newStatus): bool {
+        $auditActions = [
+            'Annulé' => 'annullée',
+            'Terminé' => 'terminé'
+        ];
+        if (!isset($auditActions[$newStatus])) {
+            throw new Exception("Le statut demandé n'est pas autorisé.");
+        }
+
+        $db = Flight::db();
+        $db->beginTransaction();
+        try {
+            $stmtCurrent = $db->prepare("SELECT r.inCorbeille, s.libelle as statut_libelle
+                                         FROM rendez_vous r
+                                         JOIN statut_rendez_vous s ON r.id_statut = s.id_statut
+                                         WHERE r.id_rendez_vous = :id");
+            $stmtCurrent->execute([':id' => $id_rdv]);
+            $current = $stmtCurrent->fetch(PDO::FETCH_OBJ);
+            if (!$current || (int)$current->inCorbeille === 1) {
+                throw new Exception("Le rendez-vous est introuvable ou se trouve dans la corbeille.");
+            }
+            if (in_array($current->statut_libelle, ['Annulé', 'Terminé'], true)) {
+                throw new Exception("Ce rendez-vous est déjà annulé ou terminé.");
+            }
+
+            $idStatut = StatutRendezVous::getIdByLabel($newStatus);
+            if ($idStatut === null) {
+                throw new Exception("Le statut demandé est introuvable.");
+            }
+
+            $stmtUpdate = $db->prepare("UPDATE rendez_vous SET id_statut = :statut WHERE id_rendez_vous = :id");
+            $stmtUpdate->execute([':statut' => $idStatut, ':id' => $id_rdv]);
+
+            $stmtAudit = $db->prepare("INSERT INTO journal_audit (id_rendez_vous, action) VALUES (:id, :action)");
+            $stmtAudit->execute([':id' => $id_rdv, ':action' => $auditActions[$newStatus]]);
+
+            $db->commit();
+            return true;
+        } catch (Exception $e) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
             throw $e;
         }
     }
@@ -119,7 +198,10 @@ class RendezVous {
             $params[':cabinet'] = $cabinet;
         }
         if ($uniquement_reportes) {
-            $sql .= " AND (r.id_statut = 2 OR rr.id_report IS NOT NULL)";
+            $sql .= " AND (
+                         r.id_statut = (SELECT id_statut FROM statut_rendez_vous WHERE libelle = 'Repoussé')
+                         OR rr.id_report IS NOT NULL
+                     )";
         }
         if ($date_debut) {
             $debut = strlen($date_debut) === 10 ? $date_debut . ' 00:00:00' : $date_debut;
@@ -151,6 +233,14 @@ class RendezVous {
     public static function findDetailsById(int $id_rdv): ?array {
         $db = Flight::db();
         $sql = "SELECT r.*, a.nom_animal, e.titre as espece,
+                       COALESCE(
+                           (SELECT rr.date_consultation_origine
+                            FROM report_rendez_vous rr
+                            WHERE rr.id_rendez_vous = r.id_rendez_vous
+                            ORDER BY rr.date_modification ASC, rr.id_report ASC
+                            LIMIT 1),
+                           r.datetime_prevue
+                       ) as datetime_initiale,
                        i_c.nom as nom_client, i_c.prenom as prenom_client, i_c.email as email_client, i_c.tel as tel_client,
                        i_m.nom as nom_medecin, i_m.prenom as prenom_medecin,
                        s.libelle as statut_libelle
@@ -176,7 +266,8 @@ class RendezVous {
 
         return [
             'rendez_vous' => $rdv,
-            'reports' => $reports
+            'reports' => $reports,
+            'journal' => JournalAudit::getFilteredLogs(null, $id_rdv)
         ];
     }
 
@@ -185,12 +276,23 @@ class RendezVous {
         $db = Flight::db();
         $db->beginTransaction();
         try {
-            // Récupération des IDs terminés (4) ou repoussés (2) pour l'audit
-            $stmtSelect = $db->query("SELECT id_rendez_vous FROM rendez_vous WHERE id_statut IN (2, 4) AND inCorbeille = 0");
+            $stmtSelect = $db->query("SELECT id_rendez_vous
+                                      FROM rendez_vous
+                                      WHERE id_statut IN (
+                                          SELECT id_statut FROM statut_rendez_vous
+                                          WHERE libelle IN ('Repoussé', 'Terminé')
+                                      )
+                                        AND inCorbeille = 0");
             $ids = $stmtSelect->fetchAll(PDO::FETCH_COLUMN);
 
             if (!empty($ids)) {
-                $db->exec("UPDATE rendez_vous SET inCorbeille = 1 WHERE id_statut IN (2, 4) AND inCorbeille = 0");
+                $db->exec("UPDATE rendez_vous
+                           SET inCorbeille = 1
+                           WHERE id_statut IN (
+                               SELECT id_statut FROM statut_rendez_vous
+                               WHERE libelle IN ('Repoussé', 'Terminé')
+                           )
+                             AND inCorbeille = 0");
                 $stmtAudit = $db->prepare("INSERT INTO journal_audit (id_rendez_vous, action) VALUES (:id, 'en corbeille')");
                 foreach ($ids as $id) {
                     $stmtAudit->execute([':id' => $id]);
@@ -205,7 +307,7 @@ class RendezVous {
     public static function hardDelete(int $id_rdv): bool {
         $db = Flight::db();
         $stmt = $db->prepare("DELETE FROM rendez_vous WHERE id_rendez_vous = :id AND inCorbeille = 1");
-        return $stmt->execute([':id' => $id_rdv]);
+        return $stmt->execute([':id' => $id_rdv]) && $stmt->rowCount() > 0;
     }
 
     // 4. Bouton Restauration (Corbeille)
@@ -213,8 +315,11 @@ class RendezVous {
         $db = Flight::db();
         $db->beginTransaction();
         try {
-            $stmt = $db->prepare("UPDATE rendez_vous SET inCorbeille = 0 WHERE id_rendez_vous = :id");
+            $stmt = $db->prepare("UPDATE rendez_vous SET inCorbeille = 0 WHERE id_rendez_vous = :id AND inCorbeille = 1");
             $stmt->execute([':id' => $id_rdv]);
+            if ($stmt->rowCount() === 0) {
+                throw new Exception("Le rendez-vous est introuvable dans la corbeille.");
+            }
             $stmtAudit = $db->prepare("INSERT INTO journal_audit (id_rendez_vous, action) VALUES (:id, 'restaurer')");
             $stmtAudit->execute([':id' => $id_rdv]);
             $db->commit();

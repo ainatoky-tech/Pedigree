@@ -39,10 +39,13 @@ class AuthController {
                     Flight::redirect('/admin/staff');
                     break;
                 case 'Gestionnaire':
-                    Flight::redirect('/gestionnaire/dashboard');
+                    Flight::redirect('/gestion/dashboard');
                     break;
                 case 'Utilisateur':
                     Flight::redirect('/appointments/new');
+                    break;
+                case 'Client':
+                    Flight::redirect('/client/consultations');
                     break;
                 default:
                     self::getService()->logout();

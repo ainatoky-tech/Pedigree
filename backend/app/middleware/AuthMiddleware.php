@@ -28,14 +28,18 @@ class AuthMiddleware {
             self::refuser("Accès interdit : Cet espace est réservé exclusivement à l'administrateur système.");
         }
 
-        // 2. ESPACE GESTIONNAIRE (Routes commençant par /gestionnaire)
-        if (strpos($url, '/gestionnaire') === 0 && $role !== 'gestionnaire') {
+        // 2. ESPACE GESTIONNAIRE
+        if ((strpos($url, '/gestion/') === 0 || $url === '/gestion') && $role !== 'gestionnaire') {
             self::refuser("Accès interdit : Cet espace requiert les privilèges de l'équipe de gestion.");
         }
 
         // 3. ESPACE EMPLOYÉ / ADHÉRENT (Routes de planification commençant par /appointments)
         if (strpos($url, '/appointments') === 0 && $role !== 'utilisateur') {
             self::refuser("Accès interdit : Cet espace est réservé aux employés connectés.");
+        }
+
+        if (strpos($url, '/client') === 0 && $role !== 'client') {
+            self::refuser("Accès interdit : Cet espace est réservé aux clients connectés.");
         }
     }
 

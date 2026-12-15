@@ -50,11 +50,80 @@ class Utilisateur {
         }
     }
 
+    public static function createStaff(
+        string $nom,
+        string $prenom,
+        string $email,
+        string $tel,
+        string $passwordHash,
+        string $roleLabel
+    ): int {
+        $db = Flight::db();
+        $db->beginTransaction();
+        try {
+            $stmtDuplicate = $db->prepare("SELECT 1 FROM identites WHERE email = :email LIMIT 1");
+            $stmtDuplicate->execute([':email' => $email]);
+            if ($stmtDuplicate->fetchColumn()) {
+                throw new Exception("Cette adresse e-mail est déjà utilisée.");
+            }
+
+            $stmtRole = $db->prepare("SELECT id_role FROM roles WHERE libelle = :role LIMIT 1");
+            $stmtRole->execute([':role' => $roleLabel]);
+            $idRole = $stmtRole->fetchColumn();
+            if ($idRole === false) {
+                throw new Exception("Le rôle demandé est introuvable.");
+            }
+
+            $stmtIdentity = $db->prepare("INSERT INTO identites (nom, prenom, email, tel)
+                                          VALUES (:nom, :prenom, :email, :tel)");
+            $stmtIdentity->execute([
+                ':nom' => $nom,
+                ':prenom' => $prenom,
+                ':email' => $email,
+                ':tel' => $tel
+            ]);
+            $idIdentite = (int)$db->lastInsertId();
+
+            $stmtUser = $db->prepare("INSERT INTO utilisateurs (id_identite, mdp_hash)
+                                      VALUES (:id_identite, :mdp_hash)");
+            $stmtUser->execute([
+                ':id_identite' => $idIdentite,
+                ':mdp_hash' => $passwordHash
+            ]);
+            $idUtilisateur = (int)$db->lastInsertId();
+
+            $stmtUserRole = $db->prepare("INSERT INTO utilisateur_role (id_utilisateur, id_role)
+                                          VALUES (:id_utilisateur, :id_role)");
+            $stmtUserRole->execute([
+                ':id_utilisateur' => $idUtilisateur,
+                ':id_role' => (int)$idRole
+            ]);
+
+            $db->commit();
+            return $idUtilisateur;
+        } catch (Exception $e) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+            throw $e;
+        }
+    }
+
     // Suppression logique (Mise à la corbeille admin)
     public static function softDelete(int $id_utilisateur): bool {
         $db = Flight::db();
-        $stmt = $db->prepare("UPDATE utilisateurs SET deleted_at = datetime('now') WHERE id_utilisateur = :id");
-        return $stmt->execute([':id' => $id_utilisateur]);
+        $stmt = $db->prepare("UPDATE utilisateurs
+                              SET deleted_at = datetime('now')
+                              WHERE id_utilisateur = :id
+                                AND deleted_at IS NULL
+                                AND EXISTS (
+                                    SELECT 1
+                                    FROM utilisateur_role ur
+                                    JOIN roles r ON ur.id_role = r.id_role
+                                    WHERE ur.id_utilisateur = utilisateurs.id_utilisateur
+                                      AND r.libelle IN ('Utilisateur', 'Gestionnaire')
+                                )");
+        return $stmt->execute([':id' => $id_utilisateur]) && $stmt->rowCount() > 0;
     }
 
     public static function getAllStaff(?string $roleLabel = null, bool $inCorbeille = false): array {
@@ -64,7 +133,8 @@ class Utilisateur {
                 JOIN identites i ON u.id_identite = i.id_identite
                 JOIN utilisateur_role ur ON u.id_utilisateur = ur.id_utilisateur
                 JOIN roles r ON ur.id_role = r.id_role
-                WHERE " . ($inCorbeille ? "u.deleted_at IS NOT NULL" : "u.deleted_at IS NULL");
+                WHERE r.libelle IN ('Utilisateur', 'Gestionnaire')
+                  AND " . ($inCorbeille ? "u.deleted_at IS NOT NULL" : "u.deleted_at IS NULL");
 
         $params = [];
         if ($roleLabel) {
@@ -78,17 +148,61 @@ class Utilisateur {
         return $stmt->fetchAll(PDO::FETCH_OBJ);
     }
 
+    public static function getStaffDetails(int $id_utilisateur): ?object {
+        $db = Flight::db();
+        $sql = "SELECT u.id_utilisateur, u.created_at, u.deleted_at,
+                       i.nom, i.prenom, i.email, i.tel,
+                       (SELECT GROUP_CONCAT(r.libelle, ', ')
+                        FROM utilisateur_role ur
+                        JOIN roles r ON ur.id_role = r.id_role
+                        WHERE ur.id_utilisateur = u.id_utilisateur
+                          AND r.libelle IN ('Utilisateur', 'Gestionnaire')) as role_libelles
+                FROM utilisateurs u
+                JOIN identites i ON u.id_identite = i.id_identite
+                WHERE u.id_utilisateur = :id
+                  AND EXISTS (
+                      SELECT 1
+                      FROM utilisateur_role ur
+                      JOIN roles r ON ur.id_role = r.id_role
+                      WHERE ur.id_utilisateur = u.id_utilisateur
+                        AND r.libelle IN ('Utilisateur', 'Gestionnaire')
+                  )";
+        $stmt = $db->prepare($sql);
+        $stmt->execute([':id' => $id_utilisateur]);
+        $staff = $stmt->fetch(PDO::FETCH_OBJ);
+        return $staff ?: null;
+    }
+
     // 2. Restaurer un employé mis en corbeille
     public static function restoreStaff(int $id_utilisateur): bool {
         $db = Flight::db();
-        $stmt = $db->prepare("UPDATE utilisateurs SET deleted_at = NULL WHERE id_utilisateur = :id");
-        return $stmt->execute([':id' => $id_utilisateur]);
+        $stmt = $db->prepare("UPDATE utilisateurs
+                              SET deleted_at = NULL
+                              WHERE id_utilisateur = :id
+                                AND deleted_at IS NOT NULL
+                                AND EXISTS (
+                                    SELECT 1
+                                    FROM utilisateur_role ur
+                                    JOIN roles r ON ur.id_role = r.id_role
+                                    WHERE ur.id_utilisateur = utilisateurs.id_utilisateur
+                                      AND r.libelle IN ('Utilisateur', 'Gestionnaire')
+                                )");
+        return $stmt->execute([':id' => $id_utilisateur]) && $stmt->rowCount() > 0;
     }
 
     // 3. Suppression définitive d'un employé
     public static function hardDeleteStaff(int $id_utilisateur): bool {
         $db = Flight::db();
-        $stmt = $db->prepare("DELETE FROM utilisateurs WHERE id_utilisateur = :id AND deleted_at IS NOT NULL");
-        return $stmt->execute([':id' => $id_utilisateur]);
+        $stmt = $db->prepare("DELETE FROM utilisateurs
+                              WHERE id_utilisateur = :id
+                                AND deleted_at IS NOT NULL
+                                AND EXISTS (
+                                    SELECT 1
+                                    FROM utilisateur_role ur
+                                    JOIN roles r ON ur.id_role = r.id_role
+                                    WHERE ur.id_utilisateur = utilisateurs.id_utilisateur
+                                      AND r.libelle IN ('Utilisateur', 'Gestionnaire')
+                                )");
+        return $stmt->execute([':id' => $id_utilisateur]) && $stmt->rowCount() > 0;
     }
 }

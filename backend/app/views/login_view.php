@@ -24,7 +24,7 @@
     <?php endif; ?>
     <form action="/login" method="POST">
         <div class="group">
-            <label>E-mail professionnel</label>
+            <label>Adresse e-mail</label>
             <input type="email" name="email" required placeholder="nom@clinique.com">
         </div>
         <div class="group">

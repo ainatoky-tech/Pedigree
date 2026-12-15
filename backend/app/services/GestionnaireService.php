@@ -3,6 +3,7 @@
 namespace App\services;
 
 use App\models\RendezVous;
+use DateTimeImmutable;
 use Exception;
 
 class GestionnaireService {
@@ -23,11 +24,25 @@ class GestionnaireService {
     /**
      * Valide et exécute le report d'une consultation (Règle métier de non-écrasement)
      */
-    public function reportConsultation(int $id_rdv, string $ancienne_date, string $nouvelle_date): bool {
-        if (empty($nouvelle_date) || $ancienne_date === $nouvelle_date) {
-            throw new Exception("La nouvelle date de report doit être valide et différente de la précédente.");
+    public function reportConsultation(int $id_rdv, string $nouvelle_date): bool {
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d\TH:i', $nouvelle_date);
+        $errors = DateTimeImmutable::getLastErrors();
+        if (
+            !$date
+            || ($errors !== false && ($errors['warning_count'] > 0 || $errors['error_count'] > 0))
+            || $date->format('Y-m-d\TH:i') !== $nouvelle_date
+        ) {
+            throw new Exception("La nouvelle date de report est invalide.");
         }
-        return RendezVous::report($id_rdv, $ancienne_date, $nouvelle_date);
+        return RendezVous::report($id_rdv, $date->format('Y-m-d H:i:s'));
+    }
+
+    public function cancelAppointment(int $id_rdv): bool {
+        return RendezVous::changeStatus($id_rdv, 'Annulé');
+    }
+
+    public function completeAppointment(int $id_rdv): bool {
+        return RendezVous::changeStatus($id_rdv, 'Terminé');
     }
 
     /**
