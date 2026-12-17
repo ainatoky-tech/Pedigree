@@ -8,6 +8,7 @@ use App\api\v2\CommandePresenterV2;
 use Flight;
 use App\services\GestionnaireService;
 use App\models\Medecin;
+use App\models\RendezVous;
 use App\models\StatutRendezVous;
 use Exception;
 
@@ -199,6 +200,16 @@ class GestionnaireController {
             $data = json_decode(Flight::request()->getBody(), true);
             if (!is_array($data)) {
                 \App\api\Reponse::erreur("Corps JSON invalide", 400);
+                return;
+            }
+            if (!empty($data['inCorbeille'])) {
+                self::getService()->archiveTerminatedAndReported();
+                $updated = self::getService()->getDetails((int)$id);
+                $formatted = str_starts_with($url, '/api/v2')
+                    ? CommandePresenterV2::presenter((array)$updated['rendez_vous'])
+                    : CommandePresenterV1::presenter((array)$updated['rendez_vous']);
+
+                Reponse::ok($formatted, 200);
                 return;
             }
             // Compatibilité avec les noms de champs v1 (date_cmd) et v2 (date_commande / datetime_prevue)

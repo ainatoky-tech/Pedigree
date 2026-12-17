@@ -68,3 +68,11 @@ Flight::group('/api/v1', function () {
     Flight::route('PUT /commandes/@id',  [ 'App\controllers\GestionnaireController', 'report' ]);
     Flight::route('DELETE /commandes/@id', [ 'App\controllers\GestionnaireController', 'hardDelete' ]);
 }, [ new \App\api\DeprecationMiddleware() ]);
+
+Flight::group('/api/v2', function () {
+    Flight::route('GET /commandes',      [ 'App\controllers\GestionnaireController', 'index' ]);
+    Flight::route('GET /commandes/@id',  [ 'App\controllers\GestionnaireController', 'showDetails' ]);
+    Flight::route('POST /commandes',     [ 'App\controllers\AppointmentController', 'submitForm' ]);
+    Flight::route('PUT /commandes/@id',  [ 'App\controllers\GestionnaireController', 'report' ]);
+    Flight::route('DELETE /commandes/@id', [ 'App\controllers\GestionnaireController', 'hardDelete' ]);
+});
